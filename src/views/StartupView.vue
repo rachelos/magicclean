@@ -103,25 +103,29 @@ async function reveal(path: string) {
       </div>
 
       <div class="card" v-if="filtered.length">
-        <table class="data-table">
+        <table class="data-table table-fixed">
           <thead>
             <tr>
-              <th>名称</th>
+              <th style="width: 160px">名称</th>
               <th>命令</th>
-              <th style="width: 100px">来源</th>
-              <th style="width: 80px">状态</th>
+              <th style="width: 160px">来源</th>
+              <th style="width: 72px">状态</th>
               <th style="width: 96px"></th>
             </tr>
           </thead>
           <tbody>
             <tr v-for="it in filtered" :key="it.id">
-              <td style="font-weight: 600">{{ it.name }}</td>
+              <td style="font-weight: 600" :title="it.name">{{ it.name }}</td>
               <td class="path-cell mono" :title="it.command">{{ it.command }}</td>
               <td>
                 <span class="badge" :class="it.source === 'registry' ? 'badge-info' : 'badge-dim'">
                   {{ it.source === "registry" ? "注册表" : "启动文件夹" }}
                 </span>
-                <div class="text-faint" style="font-size: 11px; margin-top: 2px" :title="it.location">
+                <div
+                  class="text-faint ellipsis"
+                  style="font-size: 11px; margin-top: 2px"
+                  :title="it.location"
+                >
                   {{ it.location }}
                 </div>
               </td>

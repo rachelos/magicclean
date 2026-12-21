@@ -1,0 +1,122 @@
+name: Release
+
+# 发布流程：
+# 1. 推送版本标签自动发布：git tag v0.1.0 && git push origin v0.1.0
+#    → 三平台并行构建安装包 → 自动创建 GitHub Release 并上传全部产物
+# 2. 手动触发（Actions → Release → Run workflow）：仅构建产物，
+#    可从运行页面的 Artifacts 下载，不创建 Release
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: build (${{ matrix.label }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # Windows x64 → NSIS 安装包 (.exe)
+          - os: windows-latest
+            label: windows-x64
+            build-args: ""
+          # macOS 通用二进制 → .dmg（同时覆盖 Intel 与 Apple Silicon）
+          - os: macos-latest
+            label: macos-universal
+            build-args: --target universal-apple-darwin
+          # Linux x64 → .deb / .rpm / .AppImage
+          - os: ubuntu-22.04
+            label: linux-x64
+            build-args: ""
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      # pnpm/action 需先于 setup-node（cache: pnpm 依赖 pnpm 已安装）
+      - name: Install pnpm
+        uses: pnpm/action.yaml@v4
+        with:
+          version: "10"
+
+      - name: Install Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install Rust stable
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Add macOS universal targets
+        if: matrix.os == 'macos-latest'
+        run: rustup target add aarch64-apple-darwin x86_64-apple-darwin
+
+      - name: Cargo cache
+        uses: swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+
+      - name: Install Linux system dependencies
+        if: matrix.os == 'ubuntu-22.04'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            libwebkit2gtk-4.1-dev \
+            build-essential \
+            curl wget file \
+            libxdo-dev \
+            libssl-dev \
+            libayatana-appindicator3-dev \
+            librsvg2-dev \
+            patchelf \
+            libfuse2
+
+      - name: Install frontend dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build Tauri app
+        run: pnpm tauri build ${{ matrix.build-args }}
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: magicclean-${{ matrix.label }}
+          if-no-files-found: error
+          path: |
+            src-tauri/target/release/bundle/nsis/*.exe
+            src-tauri/target/release/bundle/dmg/*.dmg
+            src-tauri/target/universal-apple-darwin/release/bundle/dmg/*.dmg
+            src-tauri/target/release/bundle/deb/*.deb
+            src-tauri/target/release/bundle/rpm/*.rpm
+            src-tauri/target/release/bundle/appimage/*.AppImage
+
+  release:
+    name: Create GitHub Release
+    # 仅标签推送触发时创建 Release；手动触发只产出 Artifacts
+    if: startsWith(github.ref, 'refs/tags/')
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download all artifacts
+        uses: actions/download-artifact@v4
+        with:
+          pattern: magicclean-*
+          merge-multiple: true
+          path: dist
+
+      - name: Upload installers to Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/*.exe
+            dist/*.dmg
+            dist/*.deb
+            dist/*.rpm
+            dist/*.AppImage
+          generate_release_notes: true
+          fail_on_unmatched_files: true

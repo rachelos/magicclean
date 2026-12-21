@@ -373,6 +373,26 @@ table.data-table {
   color: var(--text);
 }
 
+/* 固定列宽表格：自动布局下 td 的 max-width/ellipsis 不生效，
+   长路径会把列撑开导致横向溢出；table-layout: fixed 后单元格内截断才可靠 */
+table.data-table.table-fixed {
+  table-layout: fixed;
+}
+
+.table-fixed td,
+.table-fixed th {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 单行省略工具类（用于单元格内的块级元素） */
+.ellipsis {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .size-cell {
   text-align: right;
   font-weight: 600;

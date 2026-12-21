@@ -8,6 +8,7 @@ import DuplicatesView from "./views/DuplicatesView.vue";
 import DiskUsageView from "./views/DiskUsageView.vue";
 import StartupView from "./views/StartupView.vue";
 import HistoryView from "./views/HistoryView.vue";
+import DonationDialog from "./components/DonationDialog.vue";
 
 const views = [
   { id: "dashboard", name: "仪表盘", icon: "📊", comp: DashboardView },
@@ -22,17 +23,34 @@ const views = [
 const current = ref<string>("dashboard");
 const version = ref("");
 
+/* 赞赏码弹窗：每次启动弹出，弹出满 3 次后允许关闭；关闭后不再弹出 */
+const SHOWN_KEY = "magicclean.donation.shown";
+const CLOSED_KEY = "magicclean.donation.closed";
+const showDonation = ref(false);
+const donationShown = ref(0);
+
 const activeComp = computed(
   () => views.find((v) => v.id === current.value)?.comp ?? DashboardView,
 );
 
 onMounted(async () => {
+  if (localStorage.getItem(CLOSED_KEY) !== "1") {
+    const n = Number(localStorage.getItem(SHOWN_KEY) ?? "0") + 1;
+    localStorage.setItem(SHOWN_KEY, String(n));
+    donationShown.value = n;
+    showDonation.value = true;
+  }
   try {
     version.value = await api.version();
   } catch {
     version.value = "?";
   }
 });
+
+function closeDonation() {
+  showDonation.value = false;
+  localStorage.setItem(CLOSED_KEY, "1");
+}
 </script>
 
 <template>
@@ -63,5 +81,6 @@ onMounted(async () => {
         <component :is="activeComp" :key="current" />
       </KeepAlive>
     </main>
+    <DonationDialog v-if="showDonation" :shown-count="donationShown" @close="closeDonation" />
   </div>
 </template>

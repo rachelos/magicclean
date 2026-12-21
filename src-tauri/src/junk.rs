@@ -38,7 +38,40 @@ pub struct Rule {
     pub special: bool,
 }
 
+/// 当前平台的全部扫描规则（回收站通用 + 平台专属规则）
 pub fn all_rules() -> Vec<Rule> {
+    let mut rules: Vec<Rule> = Vec::new();
+    #[cfg(windows)]
+    {
+        rules.extend(windows_rules());
+    }
+    #[cfg(target_os = "macos")]
+    {
+        rules.extend(macos_rules());
+    }
+    #[cfg(all(unix, not(target_os = "macos")))]
+    {
+        rules.extend(linux_rules());
+    }
+    rules.push(recycle_bin_rule());
+    rules
+}
+
+/// 回收站（特殊类别，扫描/清空逻辑按平台分支）
+fn recycle_bin_rule() -> Rule {
+    Rule {
+        id: "recycle_bin",
+        name: "回收站",
+        description: "回收站/废纸篓中已删除的文件",
+        risk: "safe",
+        default_enabled: true,
+        special: true,
+        matchers: vec![],
+    }
+}
+
+#[cfg(windows)]
+fn windows_rules() -> Vec<Rule> {
     vec![
         Rule {
             id: "user_temp",
@@ -257,14 +290,109 @@ pub fn all_rules() -> Vec<Rule> {
                 },
             ],
         },
+    ]
+}
+
+/// macOS 专属规则
+#[cfg(target_os = "macos")]
+fn macos_rules() -> Vec<Rule> {
+    vec![
         Rule {
-            id: "recycle_bin",
-            name: "回收站",
-            description: "各磁盘回收站中已删除的文件（当前用户可访问部分）",
+            id: "user_cache",
+            name: "应用缓存",
+            description: "~/Library/Caches 下各应用的缓存文件",
+            risk: "low",
+            default_enabled: true,
+            special: false,
+            matchers: vec![Matcher::Children {
+                dir: "$HOME/Library/Caches".into(),
+            }],
+        },
+        Rule {
+            id: "app_logs",
+            name: "应用日志",
+            description: "~/Library/Logs 下的应用日志文件",
             risk: "safe",
             default_enabled: true,
-            special: true,
-            matchers: vec![],
+            special: false,
+            matchers: vec![Matcher::Children {
+                dir: "$HOME/Library/Logs".into(),
+            }],
+        },
+        Rule {
+            id: "xcode_derived_data",
+            name: "Xcode 构建缓存",
+            description: "DerivedData 构建中间产物，下次构建时自动生成",
+            risk: "safe",
+            default_enabled: true,
+            special: false,
+            matchers: vec![Matcher::Children {
+                dir: "$HOME/Library/Developer/Xcode/DerivedData".into(),
+            }],
+        },
+        Rule {
+            id: "npm_cache",
+            name: "npm 缓存",
+            description: "~/.npm 中的 npm 下载缓存",
+            risk: "safe",
+            default_enabled: true,
+            special: false,
+            matchers: vec![Matcher::Children {
+                dir: "$HOME/.npm".into(),
+            }],
+        },
+        Rule {
+            id: "ios_backup",
+            name: "iOS 设备备份",
+            description: "iOS 设备的本地备份（删除后不可恢复，请谨慎选择）",
+            risk: "low",
+            default_enabled: false,
+            special: false,
+            matchers: vec![Matcher::Children {
+                dir: "$HOME/Library/Application Support/MobileSync/Backup".into(),
+            }],
+        },
+    ]
+}
+
+/// Linux 专属规则
+#[cfg(all(unix, not(target_os = "macos")))]
+fn linux_rules() -> Vec<Rule> {
+    vec![
+        Rule {
+            id: "user_cache",
+            name: "用户缓存",
+            description: "~/.cache 下的应用缓存（缩略图、字体缓存、pip/yarn 缓存等）",
+            risk: "low",
+            default_enabled: true,
+            special: false,
+            matchers: vec![Matcher::Children {
+                dir: "$HOME/.cache".into(),
+            }],
+        },
+        Rule {
+            id: "npm_cache",
+            name: "npm 缓存",
+            description: "~/.npm 中的 npm 下载缓存",
+            risk: "safe",
+            default_enabled: true,
+            special: false,
+            matchers: vec![Matcher::Children {
+                dir: "$HOME/.npm".into(),
+            }],
+        },
+        Rule {
+            id: "old_logs",
+            name: "系统旧日志",
+            description: "/var/log 下超过 7 天的轮转日志（.gz/.old/.1，需要读取权限）",
+            risk: "low",
+            default_enabled: false,
+            special: false,
+            matchers: vec![Matcher::Files {
+                dir: "/var/log".into(),
+                exts: vec!["gz".into(), "old".into(), "1".into()],
+                min_age_days: Some(7),
+            }],
         },
     ]
 }

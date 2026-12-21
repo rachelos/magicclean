@@ -32,6 +32,9 @@
       "icons/128x128@2x.png",
       "icons/icon.icns",
       "icons/icon.ico"
-    ]
+    ],
+    "category": "Utility",
+    "shortDescription": "系统垃圾清理与磁盘空间分析工具",
+    "longDescription": "MagicClean 提供垃圾文件清理、大文件查找、重复文件查找与磁盘占用分析，支持 Windows / macOS / Linux。"
   }
 }
