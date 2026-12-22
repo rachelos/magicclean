@@ -2,18 +2,35 @@
 import { computed, onMounted, ref } from "vue";
 import { api } from "../api";
 import type { StartupItem } from "../types";
+import { confirmAction } from "../utils/confirm";
+import { getOS, isFileBasedStartup, startupSourceLabel } from "../utils/platform";
 
 const items = ref<StartupItem[]>([]);
 const loading = ref(false);
 const error = ref("");
 const keyword = ref("");
 const onlyEnabled = ref(false);
+const os = ref("windows");
+
+/** 各平台的启动项数据来源说明 */
+const sourceHint = computed(() => {
+  switch (os.value) {
+    case "macos":
+      return "数据来源：~/Library/LaunchAgents 与 /Library 下的 launchd 配置（plist）。删除启动项不会卸载软件本身，如需恢复请重新在软件内开启「开机自启」。系统级项目的删除可能需要管理员权限。";
+    case "linux":
+      return "数据来源：~/.config/autostart 与 /etc/xdg/autostart 的 .desktop 自启动配置。删除启动项不会卸载软件本身，如需恢复请重新在软件内开启「开机自启」。系统级项目的删除可能需要管理员权限。";
+    default:
+      return "数据来源：注册表 Run 键与「启动」文件夹。删除启动项不会卸载软件本身，如需恢复请重新在软件内开启「开机自启」。";
+  }
+});
 
 async function load() {
   loading.value = true;
   error.value = "";
   try {
-    items.value = await api.listStartup();
+    const [osName, list] = await Promise.all([getOS(), api.listStartup()]);
+    os.value = osName;
+    items.value = list;
   } catch (e) {
     error.value = String(e);
   } finally {
@@ -38,13 +55,14 @@ const filtered = computed(() => {
 });
 
 async function remove(item: StartupItem) {
-  if (
-    !confirm(
-      `即将删除启动项「${item.name}」\n${item.command}\n\n删除后该软件将不再随系统启动（不会卸载软件本身）。是否继续？`,
-    )
-  ) {
-    return;
-  }
+  const ok = await confirmAction({
+    title: "删除启动项",
+    icon: "🚀",
+    message: `即将删除启动项「${item.name}」，删除后该软件将不再随系统启动（不会卸载软件本身）。`,
+    detail: item.command,
+    confirmText: "删除",
+  });
+  if (!ok) return;
   try {
     await api.removeStartup(item.id);
     await load();
@@ -69,9 +87,7 @@ async function reveal(path: string) {
       <div class="page-desc">管理系统启动时自动运行的程序，禁用多余项可加快开机速度</div>
     </div>
     <div class="page-body">
-      <div class="notice notice-info">
-        数据来源：注册表 Run 键与「启动」文件夹。删除启动项不会卸载软件本身，如需恢复请重新在软件内开启「开机自启」。
-      </div>
+      <div class="notice notice-info">{{ sourceHint }}</div>
 
       <div class="card">
         <div class="form-row">
@@ -118,8 +134,8 @@ async function reveal(path: string) {
               <td style="font-weight: 600" :title="it.name">{{ it.name }}</td>
               <td class="path-cell mono" :title="it.command">{{ it.command }}</td>
               <td>
-                <span class="badge" :class="it.source === 'registry' ? 'badge-info' : 'badge-dim'">
-                  {{ it.source === "registry" ? "注册表" : "启动文件夹" }}
+                <span class="badge" :class="isFileBasedStartup(it.source) ? 'badge-dim' : 'badge-info'">
+                  {{ startupSourceLabel(it.source) }}
                 </span>
                 <div
                   class="text-faint ellipsis"
@@ -136,7 +152,7 @@ async function reveal(path: string) {
               </td>
               <td style="white-space: nowrap">
                 <button
-                  v-if="it.source === 'folder'"
+                  v-if="isFileBasedStartup(it.source)"
                   class="btn btn-sm"
                   style="margin-right: 6px"
                   @click="reveal(it.location)"

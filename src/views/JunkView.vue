@@ -10,11 +10,15 @@ import type {
   JunkScanResult,
   ProgressEvent,
 } from "../types";
+import { confirmAction } from "../utils/confirm";
+import { getOS, trashLabel } from "../utils/platform";
 import { formatBytes, formatDuration, formatTime } from "../utils/format";
 
 const categories = ref<JunkCategory[]>([]);
 const checked = ref<Record<string, boolean>>({});
 const toRecycle = ref(true);
+const os = ref("windows");
+const trashName = computed(() => trashLabel(os.value));
 const scanning = ref(false);
 const cleaning = ref(false);
 const progress = ref<ProgressEvent | null>(null);
@@ -26,7 +30,9 @@ const error = ref("");
 let unlisten: UnlistenFn | null = null;
 
 onMounted(async () => {
-  categories.value = await api.junkCategories();
+  const [osName, cats] = await Promise.all([getOS(), api.junkCategories()]);
+  os.value = osName;
+  categories.value = cats;
   for (const c of categories.value) checked.value[c.id] = c.default_enabled;
   unlisten = await onProgress(handleProgress);
 });
@@ -106,10 +112,16 @@ async function doClean() {
     error.value = "没有勾选任何清理项";
     return;
   }
-  const mode = toRecycle.value ? "移入回收站（可恢复）" : "直接删除（不可恢复）";
-  if (!confirm(`即将${mode} ${targets.length} 项，约 ${formatBytes(totalSelectedSize.value)}。是否继续？`)) {
-    return;
-  }
+  const ok = await confirmAction({
+    title: "清理确认",
+    icon: "🧹",
+    message: toRecycle.value
+      ? `即将把 ${targets.length} 个条目移入${trashName.value}（可恢复），共计约 ${formatBytes(totalSelectedSize.value)}。`
+      : `即将直接删除 ${targets.length} 个条目（不可恢复），共计约 ${formatBytes(totalSelectedSize.value)}。`,
+    confirmText: toRecycle.value ? `移入${trashName.value}` : "直接删除",
+    danger: !toRecycle.value,
+  });
+  if (!ok) return;
   cleaning.value = true;
   error.value = "";
   progress.value = { phase: "clean", current: 0, total: targets.length, message: "准备清理…" };
@@ -141,7 +153,7 @@ async function reveal(path: string) {
     </div>
     <div class="page-body">
       <div class="notice notice-info">
-        扫描只读不写，清理前会列出全部内容供你勾选。「回收站」模式可将文件移入回收站以便恢复。
+        扫描只读不写，清理前会列出全部内容供你勾选。「{{ trashName }}」模式可将文件移入{{ trashName }}以便恢复。
       </div>
 
       <div class="card">
@@ -168,7 +180,7 @@ async function reveal(path: string) {
             <label>清理方式</label>
             <div class="switch" :class="{ on: toRecycle }" @click="toRecycle = !toRecycle"></div>
             <span class="text-dim" style="font-size: 12px">
-              {{ toRecycle ? "移入回收站（可恢复）" : "直接删除（不可恢复）" }}
+              {{ toRecycle ? `移入${trashName}（可恢复）` : "直接删除（不可恢复）" }}
             </span>
           </div>
           <button class="btn btn-primary" :disabled="scanning || cleaning" @click="doScan">

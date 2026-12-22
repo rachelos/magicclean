@@ -3,9 +3,17 @@ import { computed, onMounted, onUnmounted, ref } from "vue";
 import { api, onProgress, type UnlistenFn } from "../api";
 import ProgressBar from "../components/ProgressBar.vue";
 import type { DuplicateGroup, ProgressEvent } from "../types";
+import { confirmAction } from "../utils/confirm";
+import { defaultUsersDir, getOS } from "../utils/platform";
 import { formatBytes, formatTime } from "../utils/format";
 
 const rootsText = ref("C:\\Users");
+const os = ref("windows");
+const rootsPlaceholder = computed(() =>
+  os.value === "windows"
+    ? "多个位置用逗号分隔，例如 C:\\Users, D:\\Docs"
+    : "多个位置用逗号分隔，例如 /home/用户名, /srv/docs",
+);
 const minSizeMb = ref(1);
 const maxGroups = ref(100);
 const groups = ref<DuplicateGroup[]>([]);
@@ -19,6 +27,8 @@ const sel = ref<Record<number, Record<string, boolean>>>({});
 let unlisten: UnlistenFn | null = null;
 
 onMounted(async () => {
+  os.value = await getOS();
+  rootsText.value = defaultUsersDir(os.value);
   unlisten = await onProgress((e) => {
     if (e.phase.startsWith("dup")) progress.value = { ...e };
   });
@@ -78,13 +88,14 @@ async function doClean() {
     error.value = "没有勾选任何重复文件";
     return;
   }
-  if (
-    !confirm(
-      `即将直接删除 ${selectedFiles.value.length} 个重复文件，释放约 ${formatBytes(selectedBytes.value)}。此操作不可恢复（不进回收站），是否继续？`,
-    )
-  ) {
-    return;
-  }
+  const ok = await confirmAction({
+    title: "删除重复文件",
+    icon: "👯",
+    message: `即将直接删除 ${selectedFiles.value.length} 个重复文件，释放约 ${formatBytes(selectedBytes.value)}。此操作不可恢复（不进回收站）。`,
+    confirmText: "删除",
+    danger: true,
+  });
+  if (!ok) return;
   cleaning.value = true;
   error.value = "";
   try {
@@ -125,7 +136,7 @@ async function reveal(path: string) {
         <div class="form-row">
           <div class="form-field" style="flex: 1">
             <label>扫描位置</label>
-            <input v-model="rootsText" class="input input-wide" placeholder="多个位置用逗号分隔，例如 C:\Users, D:\Docs" />
+            <input v-model="rootsText" class="input input-wide" :placeholder="rootsPlaceholder" />
           </div>
         </div>
         <div class="form-row">

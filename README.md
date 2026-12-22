@@ -32,15 +32,17 @@
 
 - **桌面框架**：Tauri 2（Rust 后端 + WebView 前端）
 - **前端**：Vue 3（`<script setup>`）+ TypeScript + Vite
-- **后端关键依赖**：`walkdir`（目录遍历）、`rayon`（并行）、`blake3`（哈希）、`winapi` / `winreg`（Windows 系统 API）
+- **后端关键依赖**：`walkdir`（目录遍历）、`rayon`（并行）、`blake3`（哈希）、`winapi` / `winreg`（Windows 系统 API）、`sysinfo`（Unix 磁盘枚举）
 
 ## 平台支持
 
 | 平台 | 状态 |
 | --- | --- |
-| Windows | ✅ 完整支持 |
-| macOS | 🚧 适配中 |
-| Linux | 🚧 适配中 |
+| Windows | ✅ 完整支持（官方安装包） |
+| macOS | ✅ 代码支持（需在 Mac 上源码构建，垃圾清理/LaunchAgents 启动项/废纸篓） |
+| Linux | ✅ 代码支持（需在 Linux 上源码构建，垃圾清理/XDG autostart 启动项/回收站） |
+
+> macOS / Linux 的功能适配已完成（平台专属垃圾规则、回收站/废纸篓清理、launchd / XDG autostart 启动项管理、跨平台磁盘枚举），官方预编译安装包目前仍只发布 Windows 版；macOS / Linux 用户请克隆仓库后按下方构建说明在本机编译运行。
 
 ## 快速开始
 

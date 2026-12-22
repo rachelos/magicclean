@@ -61,7 +61,11 @@ pub fn all_rules() -> Vec<Rule> {
 fn recycle_bin_rule() -> Rule {
     Rule {
         id: "recycle_bin",
-        name: "回收站",
+        name: if cfg!(target_os = "macos") {
+            "废纸篓"
+        } else {
+            "回收站"
+        },
         description: "回收站/废纸篓中已删除的文件",
         risk: "safe",
         default_enabled: true,
@@ -643,7 +647,8 @@ fn scan_rule(rule: &Rule) -> CategoryStat {
     }
 }
 
-/// 通过 SHQueryRecycleBinW 查询回收站占用
+/// 查询回收站占用（Windows：SHQueryRecycleBinW 逐盘查询）
+#[cfg(windows)]
 fn recycle_bin_query() -> (u64, u64) {
     #[repr(C)]
     #[allow(non_snake_case)]
@@ -673,6 +678,24 @@ fn recycle_bin_query() -> (u64, u64) {
             total_items += info.i64NumItems.max(0) as u64;
         }
     }
+    (total_size, total_items)
+}
+
+/// 查询回收站/废纸篓占用（Unix：遍历用户回收站目录递归统计）
+#[cfg(unix)]
+fn recycle_bin_query() -> (u64, u64) {
+    let Some(dir) = crate::env::trash_files_dir() else {
+        return (0, 0);
+    };
+    let rd = match fs::read_dir(&dir) {
+        Ok(rd) => rd,
+        Err(_) => return (0, 0),
+    };
+    let jobs: Vec<PathBuf> = rd.flatten().map(|e| e.path()).collect();
+    let stats: Vec<_> = jobs.par_iter().map(|p| dir_stat(p)).collect();
+    let (total_size, total_items): (u64, u64) = stats.into_iter().fold((0, 0), |(s, c), (size, files, _)| {
+        (s + size, c + files.max(1))
+    });
     (total_size, total_items)
 }
 

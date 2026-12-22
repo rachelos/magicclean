@@ -9,6 +9,8 @@ import DiskUsageView from "./views/DiskUsageView.vue";
 import StartupView from "./views/StartupView.vue";
 import HistoryView from "./views/HistoryView.vue";
 import DonationDialog from "./components/DonationDialog.vue";
+import ConfirmDialog from "./components/ConfirmDialog.vue";
+import { confirmState, settleConfirm } from "./utils/confirm";
 
 const views = [
   { id: "dashboard", name: "仪表盘", icon: "📊", comp: DashboardView },
@@ -82,5 +84,17 @@ function closeDonation() {
       </KeepAlive>
     </main>
     <DonationDialog v-if="showDonation" :shown-count="donationShown" @close="closeDonation" />
+    <ConfirmDialog
+      :visible="confirmState.visible"
+      :title="confirmState.title"
+      :message="confirmState.message"
+      :detail="confirmState.detail"
+      :icon="confirmState.icon"
+      :confirm-text="confirmState.confirmText"
+      :cancel-text="confirmState.cancelText"
+      :danger="confirmState.danger"
+      @confirm="settleConfirm(true)"
+      @cancel="settleConfirm(false)"
+    />
   </div>
 </template>

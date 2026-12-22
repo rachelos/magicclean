@@ -103,7 +103,7 @@ fn recycle_delete(path: &str) -> Result<(), String> {
             .extension()
             .map(|e| format!(".{}", e.to_string_lossy()))
             .unwrap_or_default();
-        dest = files_dir.join(format!("{stem}-{now_ms()}{ext}"));
+        dest = files_dir.join(format!("{stem}-{}{ext}", now_ms()));
     }
     // 跨设备移动会失败，由调用方回退为直接删除
     fs::rename(p, &dest).map_err(|e| format!("移入回收站失败: {e}"))?;

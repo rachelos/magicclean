@@ -81,24 +81,68 @@ pub fn remove_startup_item(id: String) -> Result<(), String> {
     crate::startup::remove(&id)
 }
 
+/// 在文件管理器中定位（Windows 资源管理器 / macOS Finder / Linux 默认文件管理器）
 #[tauri::command]
 pub fn reveal_in_explorer(path: String) -> Result<(), String> {
     let p = std::path::Path::new(&path);
     if !p.exists() {
         return Err("路径不存在".into());
     }
+    platform_reveal(p)
+}
+
+#[cfg(windows)]
+fn platform_reveal(p: &std::path::Path) -> Result<(), String> {
     if p.is_dir() {
         std::process::Command::new("explorer")
-            .arg(&path)
+            .arg(p)
             .spawn()
             .map_err(|e| e.to_string())?;
     } else {
         std::process::Command::new("explorer")
-            .args(["/select,", &path])
+            .args(["/select,", p.to_str().unwrap_or("")])
             .spawn()
             .map_err(|e| e.to_string())?;
     }
     Ok(())
+}
+
+#[cfg(target_os = "macos")]
+fn platform_reveal(p: &std::path::Path) -> Result<(), String> {
+    // open -R 在 Finder 中选中并高亮（文件与目录均适用）
+    std::process::Command::new("open")
+        .args(["-R", &p.to_string_lossy()])
+        .spawn()
+        .map_err(|e| e.to_string())?;
+    Ok(())
+}
+
+#[cfg(all(unix, not(target_os = "macos")))]
+fn platform_reveal(p: &std::path::Path) -> Result<(), String> {
+    // 用系统默认文件管理器打开目标目录（文件则打开其所在目录）
+    let target = if p.is_dir() {
+        p.to_path_buf()
+    } else {
+        p.parent().unwrap_or(p).to_path_buf()
+    };
+    std::process::Command::new("xdg-open")
+        .arg(&target)
+        .spawn()
+        .map_err(|e| e.to_string())?;
+    Ok(())
+}
+
+/// 当前平台标识（windows / macos / linux），前端用于文案适配
+#[tauri::command]
+pub fn get_os() -> String {
+    let os = if cfg!(windows) {
+        "windows"
+    } else if cfg!(target_os = "macos") {
+        "macos"
+    } else {
+        "linux"
+    };
+    os.to_string()
 }
 
 #[tauri::command]

@@ -3,9 +3,14 @@ import { computed, onMounted, onUnmounted, ref } from "vue";
 import { api, onProgress, type UnlistenFn } from "../api";
 import ProgressBar from "../components/ProgressBar.vue";
 import type { LargeFile, ProgressEvent } from "../types";
+import { defaultRoot, getOS } from "../utils/platform";
 import { formatBytes, formatTime } from "../utils/format";
 
 const root = ref("C:\\");
+const os = ref("windows");
+const rootPlaceholder = computed(() =>
+  os.value === "windows" ? "例如 C:\\ 或 D:\\Downloads" : "例如 / 或 /home/用户名/Downloads",
+);
 const minSizeMb = ref(100);
 const limit = ref(200);
 const files = ref<LargeFile[]>([]);
@@ -17,6 +22,8 @@ const extFilter = ref("");
 let unlisten: UnlistenFn | null = null;
 
 onMounted(async () => {
+  os.value = await getOS();
+  root.value = defaultRoot(os.value);
   unlisten = await onProgress((e) => {
     if (e.phase === "large") progress.value = { ...e };
   });
@@ -72,7 +79,7 @@ async function reveal(path: string) {
         <div class="form-row">
           <div class="form-field" style="flex: 1">
             <label>扫描路径</label>
-            <input v-model="root" class="input input-wide" placeholder="例如 C:\ 或 D:\Downloads" />
+            <input v-model="root" class="input input-wide" :placeholder="rootPlaceholder" />
           </div>
           <div class="form-field">
             <label>大小 ≥</label>

@@ -34,6 +34,7 @@ export const api = {
   listStartup: () => invoke<StartupItem[]>("list_startup_items"),
   removeStartup: (id: string) => invoke<void>("remove_startup_item", { id }),
   reveal: (path: string) => invoke<void>("reveal_in_explorer", { path }),
+  os: () => invoke<string>("get_os"),
   listHistory: () => invoke<CleanReport[]>("list_history"),
   compareHistory: (idA: string, idB: string) =>
     invoke<HistoryDiff>("compare_history", { idA, idB }),

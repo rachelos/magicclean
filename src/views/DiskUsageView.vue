@@ -4,9 +4,14 @@ import { api, onProgress, type UnlistenFn } from "../api";
 import ProgressBar from "../components/ProgressBar.vue";
 import { squarify, type TreemapRect } from "../utils/treemap";
 import type { ProgressEvent, UsageNode } from "../types";
+import { defaultRoot, getOS } from "../utils/platform";
 import { formatBytes, percent } from "../utils/format";
 
 const path = ref("C:\\");
+const os = ref("windows");
+const pathPlaceholder = computed(() =>
+  os.value === "windows" ? "例如 C:\\Users 或 D:\\" : "例如 /home/用户名 或 /",
+);
 const maxDepth = ref(3);
 const maxNodes = ref(2000);
 const root = ref<UsageNode | null>(null);
@@ -23,6 +28,8 @@ const tmW = ref(900);
 let resizeObserver: ResizeObserver | null = null;
 
 onMounted(async () => {
+  os.value = await getOS();
+  path.value = defaultRoot(os.value);
   unlisten = await onProgress((e) => {
     if (e.phase === "usage") progress.value = { ...e };
   });
@@ -190,7 +197,7 @@ function hideTip() {
         <div class="form-row">
           <div class="form-field" style="flex: 1">
             <label>分析路径</label>
-            <input v-model="path" class="input input-wide" placeholder="例如 C:\Users 或 D:\" />
+            <input v-model="path" class="input input-wide" :placeholder="pathPlaceholder" />
           </div>
           <div class="form-field">
             <label>层级</label>

@@ -84,8 +84,14 @@ fn platform_list_drives() -> Vec<DriveInfo> {
         "proc", "sysfs", "devtmpfs", "devpts", "tmpfs", "ramfs", "cgroup", "cgroup2", "pstore",
         "bpf", "autofs", "binfmt_misc", "debugfs", "securityfs", "tracefs", "fusectl", "configfs",
         "hugetlbfs", "mqueue", "overlay", "squashfs", "iso9660", "efivarfs", "rpc_pipefs", "nsfs",
+        // macOS 系统卷内部挂载
+        "devfs", "map", "nullfs",
     ];
-    let disks = diskus::Disks::new_with_refreshed_list();
+    // 网络文件系统类型
+    const NETWORK_FS: &[&str] = &[
+        "nfs", "nfs4", "cifs", "smbfs", "smb3", "afpfs", "webdav", "webdavs", "sshfs", "9p",
+    ];
+    let disks = sysinfo::Disks::new_with_refreshed_list();
     let mut seen_mount = std::collections::HashSet::new();
     // 按（文件系统, 容量）去重：macOS 的 / 与 /System/Volumes/Data 同卷只留一个
     let mut seen_vol = std::collections::HashSet::new();
@@ -107,6 +113,8 @@ fn platform_list_drives() -> Vec<DriveInfo> {
             || mount.starts_with("/run/")
             || mount.starts_with("/boot/")
             || mount.starts_with("/efi")
+            || mount.starts_with("/System/volumes/")
+            || mount.starts_with("/Volumes/.timemachine")
         {
             continue;
         }
@@ -114,11 +122,11 @@ fn platform_list_drives() -> Vec<DriveInfo> {
         if total == 0 {
             continue;
         }
-        if !seen_vol.insert((fs_name, total)) {
+        if !seen_vol.insert((fs_name.clone(), total)) {
             continue;
         }
         let free = d.available_space();
-        let kind = if d.is_network() {
+        let kind = if NETWORK_FS.iter().any(|n| fs_name == *n) {
             "network"
         } else if d.is_removable() {
             "removable"
@@ -175,11 +183,11 @@ fn platform_disk_space(path: &str) -> Option<(u64, u64)> {
 
 #[cfg(unix)]
 fn platform_disk_space(path: &str) -> Option<(u64, u64)> {
-    let disks = diskus::Disks::new_with_refreshed_list();
+    let disks = sysinfo::Disks::new_with_refreshed_list();
     let mut cur = Path::new(path).to_path_buf();
     loop {
         for d in disks.list() {
-            if cur == d.mount_point() {
+            if cur == *d.mount_point() {
                 return Some((d.total_space(), d.available_space()));
             }
         }
@@ -233,20 +241,20 @@ fn app_base_dir() -> PathBuf {
 /// 回收站内容目录：macOS ~/.Trash；Linux freedesktop Trash/files
 #[cfg(unix)]
 pub fn trash_files_dir() -> Option<PathBuf> {
-    let home = Path::new(&std::env::var("HOME").ok()?);
+    let home = std::env::var("HOME").ok()?;
     let sub = if cfg!(target_os = "macos") {
         ".Trash"
     } else {
         ".local/share/Trash/files"
     };
-    Some(home.join(sub))
+    Some(Path::new(&home).join(sub))
 }
 
 /// Linux freedesktop Trash 元数据目录（macOS 无此概念）
 #[cfg(all(unix, not(target_os = "macos")))]
 pub fn trash_info_dir() -> Option<PathBuf> {
-    let home = Path::new(&std::env::var("HOME").ok()?);
-    Some(home.join(".local/share/Trash/info"))
+    let home = std::env::var("HOME").ok()?;
+    Some(Path::new(&home).join(".local/share/Trash/info"))
 }
 
 // ---------------------------------------------------------------------------

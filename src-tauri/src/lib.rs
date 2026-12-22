@@ -2,7 +2,7 @@
 //!
 //! 架构学习自 MangoDisk（Tauri 2 + Rust 核心 + Web 前端，本机优先）：
 //! - `models`    Rust <-> TS 共享数据契约
-//! - `env`       Windows 环境工具（磁盘枚举、路径模板展开）
+//! - `env`       跨平台环境工具（磁盘枚举、路径模板展开）
 //! - `junk`      垃圾规则引擎与并行扫描
 //! - `cleaner`   清理执行（直接删除 / 回收站）
 //! - `history`   清理历史持久化与对比
@@ -35,6 +35,7 @@ pub fn run() {
             commands::list_startup_items,
             commands::remove_startup_item,
             commands::reveal_in_explorer,
+            commands::get_os,
             commands::list_history,
             commands::compare_history,
             commands::delete_history,

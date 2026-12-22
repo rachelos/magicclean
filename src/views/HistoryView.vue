@@ -2,6 +2,7 @@
 import { computed, onActivated, ref } from "vue";
 import { api } from "../api";
 import type { CleanReport, HistoryDiff } from "../types";
+import { confirmAction } from "../utils/confirm";
 import { formatBytes, formatDuration, formatTime } from "../utils/format";
 
 const records = ref<CleanReport[]>([]);
@@ -62,7 +63,13 @@ async function doCompare() {
 }
 
 async function removeRecord(r: CleanReport) {
-  if (!confirm(`即将删除 ${formatTime(r.timestamp_ms)} 的清理记录，是否继续？`)) return;
+  const ok = await confirmAction({
+    title: "删除记录",
+    icon: "🕘",
+    message: `即将删除 ${formatTime(r.timestamp_ms)} 的清理记录。`,
+    confirmText: "删除",
+  });
+  if (!ok) return;
   try {
     await api.deleteHistory(r.record_id);
     compareSel.value = compareSel.value.filter((id) => id !== r.record_id);
@@ -74,7 +81,14 @@ async function removeRecord(r: CleanReport) {
 }
 
 async function clearAll() {
-  if (!confirm("确定清空全部清理历史？此操作不可恢复。")) return;
+  const ok = await confirmAction({
+    title: "清空全部历史",
+    icon: "🕘",
+    message: "确定清空全部清理历史？此操作不可恢复。",
+    confirmText: "全部清空",
+    danger: true,
+  });
+  if (!ok) return;
   try {
     await api.clearHistory();
     compareSel.value = [];

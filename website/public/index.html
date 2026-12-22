@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>MagicClean — 轻快的 Windows 垃圾清理与磁盘分析工具</title>
+<meta name="description" content="MagicClean：基于 Tauri 2 + Vue 3 + Rust 的开源系统垃圾清理与磁盘空间分析工具。体积小、速度快、全并行扫描，安全释放磁盘空间。" />
+<meta property="og:title" content="MagicClean — 轻快的 Windows 垃圾清理与磁盘分析工具" />
+<meta property="og:description" content="开源 · 体积小 · 全并行扫描 · 回收站优先安全清理" />
+<meta property="og:image" content="./icon.png" />
+<link rel="icon" type="image/png" href="./favicon.png" />
+<style>
+  :root {
+    --bg: #14161a;
+    --bg-soft: #1c1f26;
+    --card: #21252e;
+    --card-hover: #2a2f3a;
+    --border: #323846;
+    --text: #e8eaf0;
+    --dim: #9aa1b0;
+    --faint: #6b7280;
+    --accent: #ff9f43;
+    --accent-2: #ff6b35;
+    --green: #2ecc71;
+    --red: #ff6b6b;
+    --blue: #54a0ff;
+    --radius: 14px;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif;
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+  ::selection { background: rgba(255, 159, 67, .35); }
+  a { color: inherit; text-decoration: none; }
+  img { display: block; max-width: 100%; }
+
+  /* ---------- 导航 ---------- */
+  .nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; gap: 28px;
+    padding: 14px clamp(20px, 5vw, 64px);
+    background: rgba(20, 22, 26, .72);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-bottom: 1px solid transparent;
+    transition: border-color .3s, background .3s;
+  }
+  .nav.scrolled { border-bottom-color: var(--border); background: rgba(20, 22, 26, .9); }
+  .nav-brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 17px; }
+  .nav-brand img { width: 30px; height: 30px; border-radius: 8px; }
+  .nav-links { display: flex; gap: 24px; margin-left: auto; font-size: 14px; color: var(--dim); }
+  .nav-links a { transition: color .2s; }
+  .nav-links a:hover { color: var(--accent); }
+  .gh-btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 8px 16px; border-radius: 10px;
+    background: var(--card); border: 1px solid var(--border);
+    font-size: 14px; color: var(--text);
+    transition: border-color .2s, transform .2s;
+  }
+  .gh-btn:hover { border-color: var(--accent); transform: translateY(-1px); }
+  .gh-btn svg { width: 16px; height: 16px; fill: currentColor; }
+  @media (max-width: 720px) { .nav-links { display: none; } }
+
+  /* ---------- Hero ---------- */
+  .hero {
+    position: relative;
+    padding: clamp(120px, 18vh, 180px) clamp(20px, 5vw, 64px) 60px;
+    text-align: center;
+  }
+  .hero::before {
+    content: ""; position: absolute; inset: 0; z-index: -1;
+    background:
+      radial-gradient(ellipse 60% 45% at 50% -5%, rgba(255, 159, 67, .16), transparent 70%),
+      radial-gradient(ellipse 35% 30% at 85% 20%, rgba(84, 160, 255, .07), transparent 70%);
+  }
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 6px 16px; border-radius: 999px;
+    background: rgba(255, 159, 67, .1);
+    border: 1px solid rgba(255, 159, 67, .3);
+    color: var(--accent); font-size: 13px; font-weight: 600;
+    letter-spacing: .5px;
+  }
+  .hero h1 {
+    margin: 26px 0 10px;
+    font-size: clamp(44px, 7vw, 76px);
+    font-weight: 800; letter-spacing: -1px; line-height: 1.1;
+    background: linear-gradient(135deg, #ffd08a, var(--accent) 45%, var(--accent-2));
+    -webkit-background-clip: text; background-clip: text;
+    -webkit-text-fill-color: transparent; color: transparent;
+  }
+  .hero .tagline {
+    max-width: 620px; margin: 0 auto;
+    font-size: clamp(16px, 2.2vw, 19px); color: var(--dim);
+  }
+  .hero .tagline strong { color: var(--text); font-weight: 600; }
+  .cta-row {
+    display: flex; justify-content: center; gap: 16px; flex-wrap: wrap;
+    margin-top: 36px;
+  }
+  .btn {
+    display: inline-flex; align-items: center; gap: 10px;
+    padding: 14px 30px; border-radius: 12px;
+    font-size: 16px; font-weight: 600;
+    transition: transform .2s, box-shadow .2s, border-color .2s;
+  }
+  .btn:hover { transform: translateY(-2px); }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    color: #1a1206;
+    box-shadow: 0 8px 28px rgba(255, 122, 42, .35);
+  }
+  .btn-primary:hover { box-shadow: 0 12px 36px rgba(255, 122, 42, .5); }
+  .btn-ghost {
+    background: var(--card); border: 1px solid var(--border); color: var(--text);
+  }
+  .btn-ghost:hover { border-color: var(--accent); }
+  .hero-meta { margin-top: 22px; font-size: 13px; color: var(--faint); }
+  .hero-meta span { margin: 0 10px; }
+  .hero-meta i { font-style: normal; color: var(--green); }
+
+  .hero-shot {
+    position: relative;
+    max-width: 920px; margin: 56px auto 0;
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    box-shadow: 0 30px 80px rgba(0, 0, 0, .55), 0 0 0 1px rgba(255, 159, 67, .08);
+    overflow: hidden;
+    transform: perspective(1600px) rotateX(4deg);
+    transform-origin: center top;
+    transition: transform .5s;
+  }
+  .hero-shot:hover { transform: perspective(1600px) rotateX(0deg); }
+  .hero-shot .bar {
+    display: flex; align-items: center; gap: 8px;
+    padding: 10px 14px; background: var(--bg-soft);
+    border-bottom: 1px solid var(--border);
+  }
+  .hero-shot .bar i { width: 11px; height: 11px; border-radius: 50%; }
+  .hero-shot .bar i:nth-child(1) { background: #ff5f57; }
+  .hero-shot .bar i:nth-child(2) { background: #febc2e; }
+  .hero-shot .bar i:nth-child(3) { background: #28c840; }
+  .hero-shot .bar span { margin-left: 8px; font-size: 12px; color: var(--faint); }
+  .hero-shot img { width: 100%; }
+
+  /* ---------- 数据条 ---------- */
+  .stats {
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    gap: 1px; background: var(--border);
+    max-width: 920px; margin: 64px auto 0;
+    border: 1px solid var(--border); border-radius: var(--radius);
+    overflow: hidden;
+  }
+  .stat { background: var(--bg-soft); padding: 26px 16px; text-align: center; }
+  .stat b { display: block; font-size: 26px; font-weight: 800; color: var(--accent); }
+  .stat span { font-size: 13px; color: var(--dim); }
+  @media (max-width: 720px) { .stats { grid-template-columns: repeat(2, 1fr); } }
+
+  /* ---------- 通用节段 ---------- */
+  section { padding: clamp(64px, 10vh, 110px) clamp(20px, 5vw, 64px); }
+  .section-inner { max-width: 1080px; margin: 0 auto; }
+  .sec-head { text-align: center; margin-bottom: 52px; }
+  .sec-head h2 {
+    font-size: clamp(26px, 4vw, 36px); font-weight: 800; letter-spacing: -.5px;
+  }
+  .sec-head h2 em { font-style: normal; color: var(--accent); }
+  .sec-head p { margin-top: 10px; color: var(--dim); font-size: 15px; }
+
+  /* ---------- 功能卡片 ---------- */
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px; }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 26px;
+    transition: transform .25s, border-color .25s, background .25s;
+  }
+  .card:hover { transform: translateY(-4px); border-color: rgba(255, 159, 67, .5); background: var(--card-hover); }
+  .card .ico {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 46px; height: 46px; border-radius: 12px;
+    background: rgba(255, 159, 67, .12);
+    border: 1px solid rgba(255, 159, 67, .25);
+    font-size: 22px; margin-bottom: 16px;
+  }
+  .card h3 { font-size: 17px; font-weight: 700; margin-bottom: 8px; }
+  .card p { font-size: 14px; color: var(--dim); }
+  .card p code {
+    font-family: Consolas, "Cascadia Code", monospace;
+    background: var(--bg); border: 1px solid var(--border);
+    padding: 1px 6px; border-radius: 6px; font-size: 12px; color: var(--accent);
+  }
+
+  /* ---------- 亮点 ---------- */
+  .hl { background: var(--bg-soft); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+  .hl .card { background: var(--bg); }
+  .hl .card .ico.green { background: rgba(46, 204, 113, .12); border-color: rgba(46, 204, 113, .3); }
+  .hl .card .ico.blue { background: rgba(84, 160, 255, .12); border-color: rgba(84, 160, 255, .3); }
+  .hl .card .ico.purple { background: rgba(165, 94, 234, .12); border-color: rgba(165, 94, 234, .3); }
+
+  /* ---------- 截图画廊 ---------- */
+  .shots { display: grid; grid-template-columns: repeat(2, 1fr); gap: 22px; }
+  @media (max-width: 860px) { .shots { grid-template-columns: 1fr; } }
+  .shot {
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    overflow: hidden;
+    background: var(--card);
+    transition: transform .25s, border-color .25s, box-shadow .25s;
+  }
+  .shot:hover {
+    transform: translateY(-4px);
+    border-color: rgba(255, 159, 67, .5);
+    box-shadow: 0 16px 44px rgba(0, 0, 0, .45);
+  }
+  .shot .bar {
+    display: flex; align-items: center; gap: 8px;
+    padding: 9px 13px; background: var(--bg-soft);
+    border-bottom: 1px solid var(--border);
+  }
+  .shot .bar i { width: 10px; height: 10px; border-radius: 50%; }
+  .shot .bar i:nth-child(1) { background: #ff5f57; }
+  .shot .bar i:nth-child(2) { background: #febc2e; }
+  .shot .bar i:nth-child(3) { background: #28c840; }
+  .shot .bar span { margin-left: 6px; font-size: 12px; color: var(--dim); font-weight: 600; }
+  .shot img { width: 100%; }
+  .shot.wide { grid-column: 1 / -1; }
+
+  /* ---------- 技术栈 ---------- */
+  .badges { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+  .badge {
+    padding: 9px 20px; border-radius: 999px;
+    background: var(--card); border: 1px solid var(--border);
+    font-size: 14px; color: var(--dim);
+    transition: color .2s, border-color .2s, transform .2s;
+  }
+  .badge:hover { color: var(--accent); border-color: var(--accent); transform: translateY(-2px); }
+  .badge b { color: var(--text); font-weight: 600; }
+
+  /* ---------- 下载 ---------- */
+  .download-card {
+    position: relative; text-align: center;
+    background: linear-gradient(160deg, var(--card), var(--bg-soft));
+    border: 1px solid rgba(255, 159, 67, .35);
+    border-radius: 22px;
+    padding: clamp(44px, 7vw, 72px) 28px;
+    overflow: hidden;
+  }
+  .download-card::before {
+    content: ""; position: absolute; inset: 0;
+    background: radial-gradient(ellipse 55% 60% at 50% -10%, rgba(255, 159, 67, .18), transparent 70%);
+    pointer-events: none;
+  }
+  .download-card img { width: 76px; margin: 0 auto 20px; border-radius: 18px; box-shadow: 0 12px 40px rgba(0,0,0,.5); }
+  .download-card h2 { font-size: clamp(24px, 4vw, 34px); font-weight: 800; }
+  .download-card p { margin: 12px auto 30px; max-width: 480px; color: var(--dim); font-size: 15px; }
+  .platform-row { margin-top: 26px; font-size: 13px; color: var(--faint); }
+  .platform-row span { margin: 0 10px; }
+
+  /* ---------- 页脚 ---------- */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 30px clamp(20px, 5vw, 64px);
+    display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap;
+    font-size: 13px; color: var(--faint);
+  }
+  footer a { color: var(--dim); transition: color .2s; }
+  footer a:hover { color: var(--accent); }
+
+  /* ---------- 滚动入场动画 ---------- */
+  .reveal { opacity: 0; transform: translateY(26px); transition: opacity .7s ease, transform .7s ease; }
+  .reveal.in { opacity: 1; transform: none; }
+</style>
+</head>
+<body>
+
+<nav class="nav" id="nav">
+  <a class="nav-brand" href="#top">
+    <img src="./icon.png" alt="MagicClean 图标" />
+    MagicClean
+  </a>
+  <div class="nav-links">
+    <a href="#features">功能特性</a>
+    <a href="#highlights">为什么选择</a>
+    <a href="#gallery">界面预览</a>
+    <a href="#stack">技术栈</a>
+  </div>
+  <a class="gh-btn" href="https://github.com/rachelos/magicclean" target="_blank" rel="noopener">
+    <svg viewBox="0 0 16 16"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
+    GitHub
+  </a>
+</nav>
+
+<header class="hero" id="top">
+  <span class="hero-badge">✦ Tauri 2 · Vue 3 · Rust · 开源免费</span>
+  <h1>MagicClean</h1>
+  <p class="tagline">
+    轻快的 Windows <strong>垃圾清理</strong> 与 <strong>磁盘空间分析</strong> 工具。<br />
+    体积小、速度快、全并行扫描，把每一个 GB 都还给系统。
+  </p>
+  <div class="cta-row">
+    <a class="btn btn-primary" href="https://github.com/rachelos/magicclean/releases/latest">⬇&nbsp; 下载 Windows 版</a>
+    <a class="btn btn-ghost" href="https://github.com/rachelos/magicclean" target="_blank" rel="noopener">在 GitHub 上查看源码</a>
+  </div>
+  <div class="hero-meta">
+    <span><i>✓</i> Apache-2.0 开源协议</span><span>·</span>
+    <span>Windows / macOS / Linux</span><span>·</span>
+    <span>无需安装运行时</span>
+  </div>
+
+  <div class="hero-shot reveal">
+    <div class="bar"><i></i><i></i><i></i><span>MagicClean — 总览面板</span></div>
+    <img src="./shots/01-dashboard.png" alt="MagicClean 仪表盘界面" />
+  </div>
+
+  <div class="stats reveal">
+    <div class="stat"><b>7</b><span>大功能模块</span></div>
+    <div class="stat"><b>2 级</b><span>哈希比对防误删</span></div>
+    <div class="stat"><b>100%</b><span>并行扫描</span></div>
+    <div class="stat"><b>0</b><span>捆绑运行时</span></div>
+  </div>
+</header>
+
+<section id="features">
+  <div class="section-inner">
+    <div class="sec-head reveal">
+      <h2>一个工具，管住整块<em>磁盘</em></h2>
+      <p>从垃圾清理到空间分析，覆盖 Windows 磁盘维护的完整场景</p>
+    </div>
+    <div class="grid">
+      <div class="card reveal">
+        <span class="ico">📊</span>
+        <h3>总览面板</h3>
+        <p>各磁盘容量、已用、剩余一目了然，清理历史趋势清晰可见，磁盘健康状态随时掌握。</p>
+      </div>
+      <div class="card reveal">
+        <span class="ico">🧹</span>
+        <h3>垃圾清理</h3>
+        <p>按类别精准扫描：临时文件、回收站、系统日志、浏览器缓存、崩溃转储等，支持<code>移入回收站</code>（可恢复）或直接删除。</p>
+      </div>
+      <div class="card reveal">
+        <span class="ico">🐘</span>
+        <h3>大文件查找</h3>
+        <p>递归扫描指定目录，按大小排序快速定位巨型文件，让藏匿的「空间杀手」无处可逃。</p>
+      </div>
+      <div class="card reveal">
+        <span class="ico">👯</span>
+        <h3>重复文件查找</h3>
+        <p>大小分组 → 前 64KB 部分哈希 → <code>blake3</code> 完整哈希，两级比对只保留高置信度结果，绝不冤枉一个文件。</p>
+      </div>
+      <div class="card reveal">
+        <span class="ico">🗺️</span>
+        <h3>磁盘占用分析</h3>
+        <p>交互式目录树逐层下钻，可视化呈现每一级目录的空间占用，精准找到最大元凶。</p>
+      </div>
+      <div class="card reveal">
+        <span class="ico">🚀</span>
+        <h3>启动项管理</h3>
+        <p>列出全部开机自启项及其注册表来源，禁用不需要的项目，加快开机速度。</p>
+      </div>
+      <div class="card reveal">
+        <span class="ico">🕘</span>
+        <h3>清理历史</h3>
+        <p>每次清理自动记录归档，支持任意两条记录对比差异，清理成果有迹可循。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="hl" id="highlights">
+  <div class="section-inner">
+    <div class="sec-head reveal">
+      <h2>为什么选择 <em>MagicClean</em></h2>
+      <p>清理工具最重要的是放心 —— 安全、速度、体量，一个都不妥协</p>
+    </div>
+    <div class="grid">
+      <div class="card reveal">
+        <span class="ico green">🛡️</span>
+        <h3>安全优先</h3>
+        <p>垃圾清理默认移入回收站、随时可恢复；重复文件采用两级哈希比对；危险操作均有醒目的确认弹窗。误删？不存在的。</p>
+      </div>
+      <div class="card reveal">
+        <span class="ico blue">⚡</span>
+        <h3>全并行扫描</h3>
+        <p>Rust 后端基于 rayon 线程池 + walkdir 并行遍历，系统调用精简，<code>%TEMP%</code>、用户目录这类大目录也能快速出结果。</p>
+      </div>
+      <div class="card reveal">
+        <span class="ico purple">🪶</span>
+        <h3>轻量小体积</h3>
+        <p>Tauri 2 架构：Rust 后端 + 系统自带 WebView，不捆绑 Chromium 运行时。安装包 tiny，运行内存友好，旧机器同样流畅。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="gallery">
+  <div class="section-inner">
+    <div class="sec-head reveal">
+      <h2>界面<em>预览</em></h2>
+      <p>暗色 mango 主题，每一个像素都为长时间使用而设计</p>
+    </div>
+    <div class="shots">
+      <div class="shot reveal">
+        <div class="bar"><i></i><i></i><i></i><span>总览面板</span></div>
+        <img src="./shots/01-dashboard.png" alt="总览面板" loading="lazy" />
+      </div>
+      <div class="shot reveal">
+        <div class="bar"><i></i><i></i><i></i><span>垃圾清理</span></div>
+        <img src="./shots/02-junk.png" alt="垃圾清理" loading="lazy" />
+      </div>
+      <div class="shot reveal">
+        <div class="bar"><i></i><i></i><i></i><span>大文件查找</span></div>
+        <img src="./shots/03-large-files.png" alt="大文件查找" loading="lazy" />
+      </div>
+      <div class="shot reveal">
+        <div class="bar"><i></i><i></i><i></i><span>重复文件</span></div>
+        <img src="./shots/04-duplicates.png" alt="重复文件" loading="lazy" />
+      </div>
+      <div class="shot reveal">
+        <div class="bar"><i></i><i></i><i></i><span>磁盘占用分析</span></div>
+        <img src="./shots/05-disk-usage.png" alt="磁盘占用分析" loading="lazy" />
+      </div>
+      <div class="shot reveal">
+        <div class="bar"><i></i><i></i><i></i><span>启动项管理</span></div>
+        <img src="./shots/06-startup.png" alt="启动项管理" loading="lazy" />
+      </div>
+      <div class="shot wide reveal">
+        <div class="bar"><i></i><i></i><i></i><span>清理历史</span></div>
+        <img src="./shots/07-history.png" alt="清理历史" loading="lazy" />
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="stack">
+  <div class="section-inner">
+    <div class="sec-head reveal">
+      <h2>现代<em>技术栈</em></h2>
+      <p>Rust 的性能 + Vue 3 的开发效率 + Tauri 2 的轻量外壳</p>
+    </div>
+    <div class="badges reveal">
+      <span class="badge"><b>Tauri 2</b> 桌面框架</span>
+      <span class="badge"><b>Vue 3</b> 前端</span>
+      <span class="badge"><b>TypeScript</b> 类型安全</span>
+      <span class="badge"><b>Vite</b> 构建</span>
+      <span class="badge"><b>Rust</b> 后端</span>
+      <span class="badge"><b>rayon</b> 并行计算</span>
+      <span class="badge"><b>blake3</b> 高速哈希</span>
+      <span class="badge"><b>walkdir</b> 目录遍历</span>
+      <span class="badge"><b>winreg</b> 系统注册表</span>
+    </div>
+  </div>
+</section>
+
+<section id="download">
+  <div class="section-inner">
+    <div class="download-card reveal">
+      <img src="./icon.png" alt="MagicClean 图标" />
+      <h2>现在，把空间还给系统</h2>
+      <p>免费下载 MagicClean，三分钟内完成安装，立即体验全并行扫描带来的速度感。</p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="https://github.com/rachelos/magicclean/releases/latest">⬇&nbsp; 前往下载</a>
+        <a class="btn btn-ghost" href="https://github.com/rachelos/magicclean#readme" target="_blank" rel="noopener">阅读文档</a>
+      </div>
+      <div class="platform-row">
+        <span>Windows ✅ 官方安装包</span><span>·</span>
+        <span>macOS ✅ 源码构建</span><span>·</span>
+        <span>Linux ✅ 源码构建</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <span>MagicClean © 2026 · 基于 Apache 2.0 协议开源</span>
+  <span>
+    <a href="https://github.com/rachelos/magicclean" target="_blank" rel="noopener">GitHub</a> ·
+    <a href="https://github.com/rachelos/magicclean/releases">Releases</a> ·
+    <a href="https://github.com/rachelos/magicclean/issues">反馈问题</a>
+  </span>
+</footer>
+
+<script>
+  // 导航栏滚动状态
+  const nav = document.getElementById('nav');
+  addEventListener('scroll', () => nav.classList.toggle('scrolled', scrollY > 10), { passive: true });
+
+  // 滚动入场动画（首屏元素立即显示，其余滚动到视口 5% 时触发）
+  const io = new IntersectionObserver(
+    (entries) => entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }),
+    { threshold: 0.05 },
+  );
+  document.querySelectorAll('.reveal').forEach((el) => {
+    if (el.getBoundingClientRect().top < innerHeight) el.classList.add('in');
+    else io.observe(el);
+  });
+</script>
+</body>
+</html>

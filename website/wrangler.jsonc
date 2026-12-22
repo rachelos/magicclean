@@ -1,0 +1,13 @@
+{
+  // Cloudflare Workers 静态资产部署（无需入口脚本）
+  // 部署：cd website && npx wrangler deploy
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "magicclean",
+  "compatibility_date": "2026-12-22",
+  "assets": {
+    // 静态文件目录
+    "directory": "./public",
+    // 未命中的路径回退到 index.html（单页应用行为）
+    "not_found_handling": "single-page-application"
+  }
+}
