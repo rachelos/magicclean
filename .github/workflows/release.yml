@@ -3,13 +3,19 @@ name: Release
 # 发布流程：
 # 1. 推送版本标签自动发布：git tag v0.1.0 && git push origin v0.1.0
 #    → 三平台并行构建安装包 → 自动创建 GitHub Release 并上传全部产物
-# 2. 手动触发（Actions → Release → Run workflow）：仅构建产物，
-#    可从运行页面的 Artifacts 下载，不创建 Release
+# 2. 手动触发（Actions → Release → Run workflow）：
+#    - 填写 tag（如 v0.1.0）→ 构建 + 创建对应 GitHub Release 并上传产物
+#    - 留空 → 仅构建产物，从运行页面的 Artifacts 下载，不创建 Release
 on:
   push:
     tags:
       - "v*"
   workflow_dispatch:
+    inputs:
+      tag:
+        description: "版本标签（如 v0.1.0）：填写则创建 GitHub Release；留空仅构建"
+        required: false
+        type: string
 
 permissions:
   contents: write
@@ -115,10 +121,15 @@ jobs:
 
   release:
     name: Create GitHub Release
-    # 仅标签推送触发时创建 Release；手动触发只产出 Artifacts
-    if: startsWith(github.ref, 'refs/tags/')
+    # 标签推送、或手动触发且填写了 tag 时创建 Release；手动未填 tag 只产出 Artifacts
+    if: >-
+      startsWith(github.ref, 'refs/tags/') ||
+      (github.event_name == 'workflow_dispatch' && inputs.tag != '')
     needs: build
     runs-on: ubuntu-latest
+    env:
+      # 标签推送时 github.ref_name 即标签名；手动触发取输入的 tag
+      RELEASE_TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
     steps:
       - name: Download all artifacts
         uses: actions/download-artifact@v4
@@ -130,6 +141,7 @@ jobs:
       - name: Upload installers to Release
         uses: softprops/action-gh-release@v2
         with:
+          tag_name: ${{ env.RELEASE_TAG }}
           files: |
             dist/*.exe
             dist/*.dmg
