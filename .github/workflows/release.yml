@@ -34,6 +34,11 @@ jobs:
             label: linux-x64
             build-args: ""
     runs-on: ${{ matrix.os }}
+    env:
+      # sccache 编译级缓存（走 GitHub Actions Cache 后端）：
+      # rust-cache 未命中或依赖变化时，未改动的 crate 仍可秒级复用编译结果
+      SCCACHE_GHA_ENABLED: "true"
+      RUSTC_WRAPPER: "sccache"
     steps:
       - uses: actions/checkout@v4
 
@@ -52,6 +57,9 @@ jobs:
       - name: Install Rust stable
         uses: dtolnay/rust-toolchain@stable
 
+      - name: Setup sccache
+        uses: mozilla-actions/sccache-action@v0.0.9
+
       - name: Add macOS universal targets
         if: matrix.os == 'macos-latest'
         run: rustup target add aarch64-apple-darwin x86_64-apple-darwin
@@ -61,8 +69,18 @@ jobs:
         with:
           workspaces: src-tauri
 
+      # 缓存 apt 下载的 .deb 包，免去每次重装 WebKit/GTK 等系统依赖的下载
+      - name: Cache apt packages
+        if: matrix.os == 'ubuntu-22.04'
+        uses: actions/cache@v4
+        with:
+          path: /var/cache/apt/archives
+          key: apt-tauri-libs-v1
+
       - name: Install Linux system dependencies
         if: matrix.os == 'ubuntu-22.04'
+        env:
+          DEBIAN_FRONTEND: noninteractive
         run: |
           sudo apt-get update
           sudo apt-get install -y \

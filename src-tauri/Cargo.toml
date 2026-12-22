@@ -7,7 +7,9 @@ edition = "2024"
 
 [lib]
 name = "magicclean_lib"
-crate-type = ["staticlib", "cdylib", "rlib"]
+# 仅桌面端：bin 链接 rlib 即可。
+# staticlib/cdylib 只有打 iOS/Android 包才需要，保留会让每次构建多做两轮完整 LTO 链接
+crate-type = ["rlib"]
 
 [build-dependencies]
 tauri-build = { version = "2", features = [] }
@@ -40,10 +42,12 @@ winapi = { version = "0.3", features = [
 sysinfo = "0.33"
 
 
-# Read the optimization guideline for more details: https://tauri.app/concept/size/#cargo-configuration
+# 体积优化参考：https://tauri.app/concept/size/#cargo-configuration
+# 这里以构建速度优先：thin LTO + 多 codegen 单元比 fat LTO(codegen-units=1) 快数分钟，
+# 体积略增（对本工具无实际影响）
 [profile.release]
-codegen-units = 1
-lto = true
+codegen-units = 16
+lto = "thin"
 opt-level = 3
 panic = "abort"
 strip = true
