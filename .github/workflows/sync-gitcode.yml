@@ -51,10 +51,26 @@ jobs:
         run: |
           # 通过 credential helper 传令牌，避免令牌出现在 remote URL / 日志中
           git config credential.helper '!f() { echo "username=$GITCODE_USER"; echo "password=$GITCODE_TOKEN"; }; f'
+          # GitCode 对 GitHub Actions 出口 IP 的连接偶发被重置（Recv failure），
+          # 强制 HTTP/1.1 可避开部分中间设备对 HTTP/2 的干扰
+          git config http.version HTTP/1.1
+          # 失败自动重试（最多 5 次，递增退避）
+          retry() {
+            local n=0
+            until "$@"; do
+              n=$((n + 1))
+              if [ "$n" -ge 5 ]; then
+                echo "重试 $n 次后仍失败：$*"
+                return 1
+              fi
+              echo "命令失败，$((n * 10)) 秒后重试（$n/5）：$*"
+              sleep $((n * 10))
+            done
+          }
           git fetch origin "+refs/heads/*:refs/remotes/origin/*" --quiet || true
           URL="https://gitcode.com/$GITCODE_OWNER/$GITCODE_REPO.git"
-          git push "$URL" "refs/remotes/origin/main:refs/heads/main"
-          git push "$URL" "refs/tags/$TAG:refs/tags/$TAG"
+          retry git push "$URL" "refs/remotes/origin/main:refs/heads/main"
+          retry git push "$URL" "refs/tags/$TAG:refs/tags/$TAG"
 
       - name: Download GitHub release assets
         env:

@@ -91,6 +91,9 @@
     margin: 26px 0 10px;
     font-size: clamp(44px, 7vw, 76px);
     font-weight: 800; letter-spacing: -1px; line-height: 1.1;
+    /* 渐变文字只绘制在背景盒内：字体内容区约 1.36em，line-height 1.1 时
+       g 等降部会超出背景盒约 0.13em，此处留足余量避免被裁切 */
+    padding-bottom: .22em;
     background: linear-gradient(135deg, #ffd08a, var(--accent) 45%, var(--accent-2));
     -webkit-background-clip: text; background-clip: text;
     -webkit-text-fill-color: transparent; color: transparent;
@@ -114,6 +117,8 @@
   }
   .hero-qr .qr-box img, .hero-qr .qr-box canvas { display: block; }
   .hero-qr .qr-tip { font-size: 12px; color: var(--faint); letter-spacing: .5px; }
+  /* 移动端本身就在手机浏览器里，无需扫码 */
+  @media (max-width: 720px) { .hero-qr { display: none; } }
 
   .cta-row {
     display: flex; justify-content: center; gap: 16px; flex-wrap: wrap;
@@ -510,8 +515,8 @@
 
 <script src="./vendor/qrcode.min.js"></script>
 <script>
-  // 当前页面二维码：编码本页 URL，扫码可在手机上打开
-  if (window.QRCode) {
+  // 当前页面二维码：编码本页 URL，扫码可在手机上打开（移动端不显示，跳过生成）
+  if (window.QRCode && !matchMedia("(max-width: 720px)").matches) {
     new QRCode(document.getElementById('hero-qrcode'), {
       text: location.href,
       width: 116,
