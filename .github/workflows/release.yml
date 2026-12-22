@@ -106,18 +106,24 @@ jobs:
       - name: Build Tauri app
         run: pnpm tauri build ${{ matrix.build-args }}
 
+      # upload-artifact v4 会把多路径的"最小公共祖先"作为产物根目录，
+      # 直接上传多个 glob 会让产物内带嵌套层级，release 任务的 dist/*.exe 等模式将匹配不到。
+      # 先把各平台安装包平铺复制到 release-dist，保证产物内是扁平结构。
+      - name: Collect release artifacts
+        shell: bash
+        run: |
+          mkdir -p release-dist
+          find src-tauri/target -type f -path '*/bundle/*' \
+            \( -name '*.exe' -o -name '*.dmg' -o -name '*.deb' -o -name '*.rpm' -o -name '*.AppImage' \) \
+            -exec cp -v {} release-dist/ \;
+          ls -lh release-dist
+
       - name: Upload build artifacts
         uses: actions/upload-artifact@v4
         with:
           name: magicclean-${{ matrix.label }}
           if-no-files-found: error
-          path: |
-            src-tauri/target/release/bundle/nsis/*.exe
-            src-tauri/target/release/bundle/dmg/*.dmg
-            src-tauri/target/universal-apple-darwin/release/bundle/dmg/*.dmg
-            src-tauri/target/release/bundle/deb/*.deb
-            src-tauri/target/release/bundle/rpm/*.rpm
-            src-tauri/target/release/bundle/appimage/*.AppImage
+          path: release-dist
 
   release:
     name: Create GitHub Release
