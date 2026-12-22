@@ -194,7 +194,16 @@ def get_or_create_release(repo: str, release: dict, token: str, target_commitish
     }
     status, data = api_request("POST", f"/repos/{repo}/releases", token, payload=payload)
     if status not in (200, 201) or not isinstance(data, dict):
-        raise RuntimeError(f"creating release {tag} failed: HTTP {status}: {data}")
+        message = str(data)
+        if "image repository" in message or "镜像仓库" in message:
+            message += (
+                "\nHint: the GitCode target repo is a mirror (imported) repository. "
+                "Mirror repos are synced from the source platform and reject API write "
+                "operations such as release creation. Fix: recreate the repo as a regular "
+                "(non-imported) repo on gitcode.com, or disable/remove the mirror link in "
+                "the repo settings, then re-run."
+            )
+        raise RuntimeError(f"creating release {tag} failed: HTTP {status}: {message}")
     print(f"[gitcode] created release {tag}")
     return False, data
 
