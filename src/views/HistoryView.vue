@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { ClipboardList, History, Inbox, Scale, Trash2 } from "@lucide/vue";
 import { computed, onActivated, ref } from "vue";
 import { api } from "../api";
 import type { CleanReport, HistoryDiff } from "../types";
@@ -65,7 +66,7 @@ async function doCompare() {
 async function removeRecord(r: CleanReport) {
   const ok = await confirmAction({
     title: "删除记录",
-    icon: "🕘",
+    icon: History,
     message: `即将删除 ${formatTime(r.timestamp_ms)} 的清理记录。`,
     confirmText: "删除",
   });
@@ -83,7 +84,7 @@ async function removeRecord(r: CleanReport) {
 async function clearAll() {
   const ok = await confirmAction({
     title: "清空全部历史",
-    icon: "🕘",
+    icon: History,
     message: "确定清空全部清理历史？此操作不可恢复。",
     confirmText: "全部清空",
     danger: true,
@@ -121,16 +122,21 @@ async function clearAll() {
 
       <div class="card">
         <div class="flex-between mb-10">
-          <div class="card-title" style="margin: 0">📋 记录列表</div>
+          <div class="card-title" style="margin: 0">
+            <ClipboardList :size="15" />
+            记录列表
+          </div>
           <div style="display: flex; gap: 8px; align-items: center">
             <span class="text-faint" style="font-size: 12px">
               {{ compareSel.length === 2 ? "已选 A / B 两条，可开始对比" : "勾选两条记录可对比差异" }}
             </span>
             <button class="btn btn-primary btn-sm" :disabled="comparing || compareSel.length !== 2" @click="doCompare">
-              {{ comparing ? "对比中…" : "⚖️ 对比" }}
+              <Scale v-if="!comparing" :size="14" />
+              <span>{{ comparing ? "对比中…" : "对比" }}</span>
             </button>
             <button class="btn btn-danger btn-sm" :disabled="records.length === 0" @click="clearAll">
-              🗑 清空
+              <Trash2 :size="14" />
+              清空
             </button>
           </div>
         </div>
@@ -139,7 +145,10 @@ async function clearAll() {
 
       <!-- 对比结果 -->
       <div v-if="diff" class="card">
-        <div class="card-title">⚖️ 对比：{{ formatTime(diff.a.timestamp_ms) }} → {{ formatTime(diff.b.timestamp_ms) }}</div>
+        <div class="card-title">
+          <Scale :size="15" />
+          对比：{{ formatTime(diff.a.timestamp_ms) }} → {{ formatTime(diff.b.timestamp_ms) }}
+        </div>
         <div class="notice notice-info">
           释放量变化：<b :style="{ color: diff.freed_delta >= 0 ? 'var(--accent)' : '#e5534b' }">
             {{ diff.freed_delta >= 0 ? "+" : "" }}{{ formatBytes(diff.freed_delta) }}
@@ -247,7 +256,7 @@ async function clearAll() {
       </div>
 
       <div v-else-if="!loading" class="empty">
-        <div class="empty-icon">📭</div>
+        <div class="empty-icon"><Inbox :size="40" :stroke-width="1.5" /></div>
         暂无清理记录，完成一次清理后会出现在这里
       </div>
     </div>

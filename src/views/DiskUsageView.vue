@@ -1,4 +1,13 @@
 <script setup lang="ts">
+import {
+  ChartPie,
+  File,
+  Folder,
+  FolderOpen,
+  FolderTree,
+  FolderUp,
+  MapPin,
+} from "@lucide/vue";
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from "vue";
 import { api, onProgress, type UnlistenFn } from "../api";
 import ProgressBar from "../components/ProgressBar.vue";
@@ -208,7 +217,8 @@ function hideTip() {
             <input v-model.number="maxNodes" class="input input-num" type="number" min="100" max="20000" />
           </div>
           <button class="btn btn-primary" :disabled="scanning" @click="doScan()">
-            {{ scanning ? "分析中…" : "🗺️ 分析" }}
+            <ChartPie v-if="!scanning" :size="14" />
+            <span>{{ scanning ? "分析中…" : "分析" }}</span>
           </button>
         </div>
         <ProgressBar :event="progress" />
@@ -219,7 +229,7 @@ function hideTip() {
         <div class="card">
           <div class="flex-between mb-10">
             <div class="card-title" style="margin: 0">
-              📍
+              <MapPin :size="15" />
               <template v-if="focusChain.length">
                 <template v-for="(n, i) in focusChain" :key="n.path">
                   <span
@@ -238,7 +248,10 @@ function hideTip() {
               </span>
             </div>
             <div style="display: flex; gap: 8px; align-items: center">
-              <button v-if="focusChain.length" class="btn btn-sm" @click="goUp">🔙 返回上级</button>
+              <button v-if="focusChain.length" class="btn btn-sm" @click="goUp">
+                <FolderUp :size="14" />
+                返回上级
+              </button>
               <span v-if="focusNode && focusNode.children.length" class="text-faint" style="font-size: 12px">
                 {{ focusNode.children.length }} 个子项（按大小排序，点击目录色块展开）
               </span>
@@ -277,11 +290,18 @@ function hideTip() {
         </div>
 
         <div class="card">
-          <div class="card-title">🌲 目录树</div>
+          <div class="card-title">
+            <FolderTree :size="15" />
+            目录树
+          </div>
           <div class="tree-list">
             <div v-for="fn in flatNodes" :key="fn.node.path" class="tree-node" :style="{ paddingLeft: 8 + fn.depth * 18 + 'px' }" @click="toggle(fn.node)">
               <span class="tree-toggle">{{ fn.hasChildren ? (expanded[fn.node.path] ? "▼" : "▶") : "" }}</span>
-              <span>{{ fn.node.is_dir ? "📁" : "📄" }}</span>
+              <component
+                :is="fn.node.is_dir ? Folder : File"
+                :class="fn.node.is_dir ? 'ico-dir' : 'ico-file'"
+                :size="14"
+              />
               <span class="tree-name" :title="fn.node.path">{{ fn.node.name }}</span>
               <div style="width: 120px; margin-right: 10px">
                 <div class="tree-bar" :style="{ width: Math.max((fn.node.size / maxSize) * 100, 1) + '%' }"></div>
@@ -294,7 +314,7 @@ function hideTip() {
                 @click.stop="api.reveal(fn.node.path).catch(() => {})"
                 title="打开所在位置"
               >
-                📂
+                <FolderOpen :size="14" />
               </button>
             </div>
           </div>

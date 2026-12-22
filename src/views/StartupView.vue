@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { FolderOpen, RefreshCw, Rocket } from "@lucide/vue";
 import { computed, onMounted, ref } from "vue";
 import { api } from "../api";
 import type { StartupItem } from "../types";
@@ -57,7 +58,7 @@ const filtered = computed(() => {
 async function remove(item: StartupItem) {
   const ok = await confirmAction({
     title: "删除启动项",
-    icon: "🚀",
+    icon: Rocket,
     message: `即将删除启动项「${item.name}」，删除后该软件将不再随系统启动（不会卸载软件本身）。`,
     detail: item.command,
     confirmText: "删除",
@@ -100,7 +101,8 @@ async function reveal(path: string) {
             <div class="switch" :class="{ on: onlyEnabled }" @click="onlyEnabled = !onlyEnabled"></div>
           </div>
           <button class="btn" :disabled="loading" @click="load">
-            {{ loading ? "加载中…" : "🔄 刷新" }}
+            <RefreshCw v-if="!loading" :size="14" />
+            <span>{{ loading ? "加载中…" : "刷新" }}</span>
           </button>
         </div>
         <div v-if="error" class="notice notice-warn">{{ error }}</div>
@@ -158,7 +160,7 @@ async function reveal(path: string) {
                   @click="reveal(it.location)"
                   title="打开所在文件夹"
                 >
-                  📂
+                  <FolderOpen :size="14" />
                 </button>
                 <button class="btn btn-sm btn-danger" @click="remove(it)">删除</button>
               </td>
@@ -168,7 +170,7 @@ async function reveal(path: string) {
       </div>
 
       <div v-else-if="!loading" class="empty">
-        <div class="empty-icon">🚀</div>
+        <div class="empty-icon"><Rocket :size="40" :stroke-width="1.5" /></div>
         {{ items.length === 0 ? "没有发现任何启动项" : "没有匹配的结果" }}
       </div>
     </div>

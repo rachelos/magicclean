@@ -1,4 +1,13 @@
 <script setup lang="ts">
+import {
+  CircleCheck,
+  File,
+  Folder,
+  FolderOpen,
+  PartyPopper,
+  Search,
+  Trash2,
+} from "@lucide/vue";
 import { computed, onMounted, onUnmounted, ref } from "vue";
 import { api, onProgress, type UnlistenFn } from "../api";
 import ProgressBar from "../components/ProgressBar.vue";
@@ -114,7 +123,7 @@ async function doClean() {
   }
   const ok = await confirmAction({
     title: "清理确认",
-    icon: "🧹",
+    icon: Trash2,
     message: toRecycle.value
       ? `即将把 ${targets.length} 个条目移入${trashName.value}（可恢复），共计约 ${formatBytes(totalSelectedSize.value)}。`
       : `即将直接删除 ${targets.length} 个条目（不可恢复），共计约 ${formatBytes(totalSelectedSize.value)}。`,
@@ -184,7 +193,8 @@ async function reveal(path: string) {
             </span>
           </div>
           <button class="btn btn-primary" :disabled="scanning || cleaning" @click="doScan">
-            {{ scanning ? "扫描中…" : "🔍 开始扫描" }}
+            <Search v-if="!scanning" :size="14" />
+            <span>{{ scanning ? "扫描中…" : "开始扫描" }}</span>
           </button>
         </div>
         <ProgressBar :event="progress" />
@@ -246,25 +256,34 @@ async function reveal(path: string) {
                     />
                   </td>
                   <td class="path-cell mono" :title="e.path">
-                    {{ e.is_dir ? "📁 " : "📄 " }}{{ e.path }}
+                    <component
+                      :is="e.is_dir ? Folder : File"
+                      class="path-ico"
+                      :class="e.is_dir ? 'ico-dir' : 'ico-file'"
+                      :size="13"
+                    />
+                    {{ e.path }}
                   </td>
                   <td class="size-cell">{{ formatBytes(e.size) }}</td>
                   <td class="text-dim" style="font-size: 12px">{{ formatTime(e.modified_ms) }}</td>
                   <td>
-                    <button class="btn btn-sm" @click="reveal(e.path)" title="打开所在位置">📂</button>
+                    <button class="btn btn-sm" @click="reveal(e.path)" title="打开所在位置">
+                      <FolderOpen :size="14" />
+                    </button>
                   </td>
                 </tr>
               </tbody>
             </table>
           </div>
           <div v-else-if="expanded[cat.id]" class="cat-body" style="padding: 14px" >
-            <span class="text-faint">该类别没有可清理的内容 🎉</span>
+            <span class="text-faint ico-inline"><PartyPopper :size="13" /> 该类别没有可清理的内容</span>
           </div>
         </div>
 
         <div class="form-row">
           <button class="btn btn-primary" :disabled="cleaning || totalSelectedCount === 0" @click="doClean">
-            {{ cleaning ? "清理中…" : `🧹 立即清理（${formatBytes(totalSelectedSize)}）` }}
+            <Trash2 v-if="!cleaning" :size="14" />
+            <span>{{ cleaning ? "清理中…" : `立即清理（${formatBytes(totalSelectedSize)}）` }}</span>
           </button>
         </div>
         <ProgressBar :event="progress" />
@@ -272,7 +291,10 @@ async function reveal(path: string) {
 
       <!-- 清理完成报告 -->
       <div v-if="report" class="card">
-        <div class="card-title">✅ 清理完成</div>
+        <div class="card-title">
+          <CircleCheck :size="15" style="color: var(--green)" />
+          清理完成
+        </div>
         <div class="notice notice-ok">
           释放 <b>{{ formatBytes(report.freed_bytes) }}</b> · 删除 {{ report.deleted_count }} 项
           <span v-if="report.failed_count > 0"> · 失败 {{ report.failed_count }} 项（可能被占用或权限不足）</span>

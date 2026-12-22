@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { CircleQuestionMark, TriangleExclamationPoint } from "@lucide/vue";
+import type { Component } from "vue";
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 
 const props = withDefaults(
@@ -8,8 +10,8 @@ const props = withDefaults(
     message: string;
     /** 补充信息（命令行、路径等），以等宽字体展示 */
     detail?: string;
-    /** 情景图标（emoji），缺省时危险操作显示 ⚠️、普通显示 ❔ */
-    icon?: string;
+    /** 情景图标（Lucide 组件），缺省时危险操作显示警告三角、普通显示问号圆圈 */
+    icon?: Component;
     confirmText?: string;
     cancelText?: string;
     /** 危险操作：红色警示主题 */
@@ -27,7 +29,9 @@ const emit = defineEmits<{ (e: "confirm"): void; (e: "cancel"): void }>();
 
 const confirmBtn = ref<HTMLButtonElement | null>(null);
 
-const displayIcon = computed(() => props.icon ?? (props.danger ? "⚠️" : "❔"));
+const displayIcon = computed<Component>(
+  () => props.icon ?? (props.danger ? TriangleExclamationPoint : CircleQuestionMark),
+);
 
 /** 打开时自动聚焦确认按钮：回车即可确认，ESC 取消 */
 watch(
@@ -50,7 +54,9 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKeydown));
   <Transition name="confirm">
     <div v-if="visible" class="confirm-mask" @click.self="emit('cancel')">
       <div class="confirm-dialog" role="alertdialog" aria-modal="true">
-        <div class="confirm-icon" :class="{ danger }">{{ displayIcon }}</div>
+        <div class="confirm-icon" :class="{ danger }">
+          <component :is="displayIcon" :size="26" :stroke-width="1.75" />
+        </div>
         <div class="confirm-title">{{ title }}</div>
         <div class="confirm-message">{{ message }}</div>
         <div v-if="detail" class="confirm-detail mono">{{ detail }}</div>
@@ -100,13 +106,14 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKeydown));
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 24px;
+  color: var(--accent);
   background: var(--accent-soft);
   border: 1px solid rgba(255, 159, 67, 0.35);
   box-shadow: 0 0 24px rgba(255, 159, 67, 0.16);
 }
 
 .confirm-icon.danger {
+  color: var(--red);
   background: rgba(255, 107, 107, 0.12);
   border-color: rgba(255, 107, 107, 0.4);
   box-shadow: 0 0 24px rgba(255, 107, 107, 0.16);

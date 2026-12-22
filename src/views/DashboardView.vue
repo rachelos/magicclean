@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { HardDrive, History } from "@lucide/vue";
 import { onActivated, ref } from "vue";
 import { api } from "../api";
 import type { CleanReport, DriveInfo } from "../types";
@@ -54,7 +55,10 @@ const totalFreed = () => history.value.reduce((s, r) => s + r.freed_bytes, 0);
         </div>
 
         <div class="card">
-          <div class="card-title">💽 磁盘分区</div>
+          <div class="card-title">
+            <HardDrive :size="15" />
+            磁盘分区
+          </div>
           <div class="stat-grid">
             <div v-for="d in drives" :key="d.mount" class="stat-card drive-card">
               <div class="drive-head">
@@ -80,7 +84,10 @@ const totalFreed = () => history.value.reduce((s, r) => s + r.freed_bytes, 0);
         </div>
 
         <div class="card">
-          <div class="card-title">🕘 最近清理</div>
+          <div class="card-title">
+            <History :size="15" />
+            最近清理
+          </div>
           <div v-if="history.length === 0" class="text-faint" style="padding: 8px 0">
             还没有清理记录，去「垃圾清理」开始第一次清理吧。
           </div>

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { FolderOpen, Search } from "@lucide/vue";
 import { computed, onMounted, onUnmounted, ref } from "vue";
 import { api, onProgress, type UnlistenFn } from "../api";
 import ProgressBar from "../components/ProgressBar.vue";
@@ -96,7 +97,8 @@ async function reveal(path: string) {
             <input v-model="extFilter" class="input" style="width: 110px" placeholder="如 exe / mp4" />
           </div>
           <button class="btn btn-primary" :disabled="scanning" @click="doScan">
-            {{ scanning ? "扫描中…" : "🔍 扫描" }}
+            <Search v-if="!scanning" :size="14" />
+            <span>{{ scanning ? "扫描中…" : "扫描" }}</span>
           </button>
         </div>
         <ProgressBar :event="progress" />
@@ -137,7 +139,9 @@ async function reveal(path: string) {
                 <td><span class="badge badge-dim">{{ f.extension || "?" }}</span></td>
                 <td class="text-dim" style="font-size: 12px">{{ formatTime(f.modified_ms) }}</td>
                 <td>
-                  <button class="btn btn-sm" @click="reveal(f.path)" title="打开所在位置">📂</button>
+                  <button class="btn btn-sm" @click="reveal(f.path)" title="打开所在位置">
+                    <FolderOpen :size="14" />
+                  </button>
                 </td>
               </tr>
             </tbody>

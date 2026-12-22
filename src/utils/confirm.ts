@@ -1,3 +1,4 @@
+import type { Component } from "vue";
 import { reactive } from "vue";
 
 export interface ConfirmOptions {
@@ -5,8 +6,8 @@ export interface ConfirmOptions {
   message: string;
   /** 补充信息（命令行、路径等），以等宽字体展示 */
   detail?: string;
-  /** 情景图标（emoji），缺省时危险操作显示 ⚠️、普通显示 ❔ */
-  icon?: string;
+  /** 情景图标（Lucide 组件），缺省时危险操作显示警告三角、普通显示问号圆圈 */
+  icon?: Component;
   confirmText?: string;
   cancelText?: string;
   /** 危险操作：红色警示主题 */

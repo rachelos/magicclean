@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { Copy, FolderOpen, PartyPopper, Search, Trash2 } from "@lucide/vue";
 import { computed, onMounted, onUnmounted, ref } from "vue";
 import { api, onProgress, type UnlistenFn } from "../api";
 import ProgressBar from "../components/ProgressBar.vue";
@@ -90,7 +91,7 @@ async function doClean() {
   }
   const ok = await confirmAction({
     title: "删除重复文件",
-    icon: "👯",
+    icon: Copy,
     message: `即将直接删除 ${selectedFiles.value.length} 个重复文件，释放约 ${formatBytes(selectedBytes.value)}。此操作不可恢复（不进回收站）。`,
     confirmText: "删除",
     danger: true,
@@ -150,14 +151,16 @@ async function reveal(path: string) {
             <input v-model.number="maxGroups" class="input input-num" type="number" min="10" max="1000" />
           </div>
           <button class="btn btn-primary" :disabled="scanning" @click="doScan">
-            {{ scanning ? "扫描中…" : "🔍 扫描重复" }}
+            <Search v-if="!scanning" :size="14" />
+            <span>{{ scanning ? "扫描中…" : "扫描重复" }}</span>
           </button>
           <button
             class="btn btn-danger"
             :disabled="scanning || cleaning || selectedFiles.length === 0"
             @click="doClean"
           >
-            {{ cleaning ? "清理中…" : `🗑 删除选中（${formatBytes(selectedBytes)}）` }}
+            <Trash2 v-if="!cleaning" :size="14" />
+            <span>{{ cleaning ? "清理中…" : `删除选中（${formatBytes(selectedBytes)}）` }}</span>
           </button>
         </div>
         <ProgressBar :event="progress" />
@@ -191,10 +194,15 @@ async function reveal(path: string) {
             <input type="checkbox" :checked="sel[gi]?.[f.path]" @change="sel[gi][f.path] = !sel[gi][f.path]" />
             <span class="path-cell mono" style="flex: 1" :title="f.path">{{ f.path }}</span>
             <span class="text-faint" style="font-size: 12px">{{ formatTime(f.modified_ms) }}</span>
-            <button class="btn btn-sm" @click="reveal(f.path)" title="打开所在位置">📂</button>
+            <button class="btn btn-sm" @click="reveal(f.path)" title="打开所在位置">
+              <FolderOpen :size="14" />
+            </button>
           </div>
         </div>
-        <div v-if="groups.length === 0" class="empty">🎉 没有找到重复文件</div>
+        <div v-if="groups.length === 0" class="empty">
+          <div class="empty-icon"><PartyPopper :size="40" :stroke-width="1.5" /></div>
+          没有找到重复文件
+        </div>
       </template>
     </div>
   </div>

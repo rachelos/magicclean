@@ -126,6 +126,7 @@
     transition: transform .2s, box-shadow .2s, border-color .2s;
   }
   .btn:hover { transform: translateY(-2px); }
+  .btn svg { width: 18px; height: 18px; flex-shrink: 0; }
   .btn-primary {
     background: linear-gradient(135deg, var(--accent), var(--accent-2));
     color: #1a1206;
@@ -202,8 +203,9 @@
     width: 46px; height: 46px; border-radius: 12px;
     background: rgba(255, 159, 67, .12);
     border: 1px solid rgba(255, 159, 67, .25);
-    font-size: 22px; margin-bottom: 16px;
+    color: var(--accent); margin-bottom: 16px;
   }
+  .card .ico svg { width: 23px; height: 23px; }
   .card h3 { font-size: 17px; font-weight: 700; margin-bottom: 8px; }
   .card p { font-size: 14px; color: var(--dim); }
   .card p code {
@@ -215,9 +217,9 @@
   /* ---------- 亮点 ---------- */
   .hl { background: var(--bg-soft); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
   .hl .card { background: var(--bg); }
-  .hl .card .ico.green { background: rgba(46, 204, 113, .12); border-color: rgba(46, 204, 113, .3); }
-  .hl .card .ico.blue { background: rgba(84, 160, 255, .12); border-color: rgba(84, 160, 255, .3); }
-  .hl .card .ico.purple { background: rgba(165, 94, 234, .12); border-color: rgba(165, 94, 234, .3); }
+  .hl .card .ico.green { color: var(--green); background: rgba(46, 204, 113, .12); border-color: rgba(46, 204, 113, .3); }
+  .hl .card .ico.blue { color: var(--blue); background: rgba(84, 160, 255, .12); border-color: rgba(84, 160, 255, .3); }
+  .hl .card .ico.purple { color: #a55eea; background: rgba(165, 94, 234, .12); border-color: rgba(165, 94, 234, .3); }
 
   /* ---------- 截图画廊 ---------- */
   .shots { display: grid; grid-template-columns: repeat(2, 1fr); gap: 22px; }
@@ -277,6 +279,7 @@
   .download-card p { margin: 12px auto 30px; max-width: 480px; color: var(--dim); font-size: 15px; }
   .platform-row { margin-top: 26px; font-size: 13px; color: var(--faint); }
   .platform-row span { margin: 0 10px; }
+  .platform-row i { font-style: normal; color: var(--green); }
 
   /* ---------- 页脚 ---------- */
   footer {
@@ -324,7 +327,7 @@
     <span class="qr-tip">扫码在手机中打开本页面</span>
   </div>
   <div class="cta-row">
-    <a class="btn btn-primary" href="https://github.com/rachelos/magicclean/releases/latest">⬇&nbsp; 下载 Windows 版</a>
+    <a class="btn btn-primary" href="https://github.com/rachelos/magicclean/releases/latest"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></svg>下载 Windows 版</a>
     <a class="btn btn-ghost" href="https://github.com/rachelos/magicclean" target="_blank" rel="noopener">在 GitHub 上查看源码</a>
   </div>
   <div class="hero-meta">
@@ -354,37 +357,37 @@
     </div>
     <div class="grid">
       <div class="card reveal">
-        <span class="ico">📊</span>
+        <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 14 4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/></svg></span>
         <h3>总览面板</h3>
         <p>各磁盘容量、已用、剩余一目了然，清理历史趋势清晰可见，磁盘健康状态随时掌握。</p>
       </div>
       <div class="card reveal">
-        <span class="ico">🧹</span>
+        <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 11v6"/><path d="M14 11v6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></span>
         <h3>垃圾清理</h3>
         <p>按类别精准扫描：临时文件、回收站、系统日志、浏览器缓存、崩溃转储等，支持<code>移入回收站</code>（可恢复）或直接删除。</p>
       </div>
       <div class="card reveal">
-        <span class="ico">🐘</span>
+        <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 16h.01"/><path d="M2.212 11.577a2 2 0 0 0-.212.896V18a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-5.527a2 2 0 0 0-.212-.896L18.55 5.11A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/><path d="M21.946 12.013H2.054"/><path d="M6 16h.01"/></svg></span>
         <h3>大文件查找</h3>
         <p>递归扫描指定目录，按大小排序快速定位巨型文件，让藏匿的「空间杀手」无处可逃。</p>
       </div>
       <div class="card reveal">
-        <span class="ico">👯</span>
+        <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg></span>
         <h3>重复文件查找</h3>
         <p>大小分组 → 前 64KB 部分哈希 → <code>blake3</code> 完整哈希，两级比对只保留高置信度结果，绝不冤枉一个文件。</p>
       </div>
       <div class="card reveal">
-        <span class="ico">🗺️</span>
+        <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12c.552 0 1.005-.449.95-.998a10 10 0 0 0-8.953-8.951c-.55-.055-.998.398-.998.95v8a1 1 0 0 0 1 1z"/><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/></svg></span>
         <h3>磁盘占用分析</h3>
         <p>交互式目录树逐层下钻，可视化呈现每一级目录的空间占用，精准找到最大元凶。</p>
       </div>
       <div class="card reveal">
-        <span class="ico">🚀</span>
+        <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09"/><path d="M9 12a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.4 22.4 0 0 1-4 2z"/><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 .05 5 .05"/></svg></span>
         <h3>启动项管理</h3>
         <p>列出全部开机自启项及其注册表来源，禁用不需要的项目，加快开机速度。</p>
       </div>
       <div class="card reveal">
-        <span class="ico">🕘</span>
+        <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg></span>
         <h3>清理历史</h3>
         <p>每次清理自动记录归档，支持任意两条记录对比差异，清理成果有迹可循。</p>
       </div>
@@ -400,17 +403,17 @@
     </div>
     <div class="grid">
       <div class="card reveal">
-        <span class="ico green">🛡️</span>
+        <span class="ico green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg></span>
         <h3>安全优先</h3>
         <p>垃圾清理默认移入回收站、随时可恢复；重复文件采用两级哈希比对；危险操作均有醒目的确认弹窗。误删？不存在的。</p>
       </div>
       <div class="card reveal">
-        <span class="ico blue">⚡</span>
+        <span class="ico blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15.914 4a1.5 1.5 0 0 0-2.474-1.561l-9 9A1.5 1.5 0 0 0 5.5 14h4.002a.5.5 0 0 1 .471.666L8.086 20a1.5 1.5 0 0 0 2.475 1.56l9-9A1.5 1.5 0 0 0 18.5 10h-3.997a.5.5 0 0 1-.472-.667z"/></svg></span>
         <h3>全并行扫描</h3>
         <p>Rust 后端基于 rayon 线程池 + walkdir 并行遍历，系统调用精简，<code>%TEMP%</code>、用户目录这类大目录也能快速出结果。</p>
       </div>
       <div class="card reveal">
-        <span class="ico purple">🪶</span>
+        <span class="ico purple"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.086 18.412A2 2 0 0 1 12.67 19H5v-7.672a2 2 0 0 1 .586-1.414L11.75 3.75a6 6 0 1 1 8.49 8.49z"/><path d="M16 8 2 22"/><path d="M17.488 15H9"/></svg></span>
         <h3>轻量小体积</h3>
         <p>Tauri 2 架构：Rust 后端 + 系统自带 WebView，不捆绑 Chromium 运行时。安装包 tiny，运行内存友好，旧机器同样流畅。</p>
       </div>
@@ -484,13 +487,13 @@
       <h2>现在，把空间还给系统</h2>
       <p>免费下载 MagicClean，三分钟内完成安装，立即体验全并行扫描带来的速度感。</p>
       <div class="cta-row">
-        <a class="btn btn-primary" href="https://github.com/rachelos/magicclean/releases/latest">⬇&nbsp; 前往下载</a>
+        <a class="btn btn-primary" href="https://github.com/rachelos/magicclean/releases/latest"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></svg>前往下载</a>
         <a class="btn btn-ghost" href="https://github.com/rachelos/magicclean#readme" target="_blank" rel="noopener">阅读文档</a>
       </div>
       <div class="platform-row">
-        <span>Windows ✅ 官方安装包</span><span>·</span>
-        <span>macOS ✅ 源码构建</span><span>·</span>
-        <span>Linux ✅ 源码构建</span>
+        <span>Windows <i>✓</i> 官方安装包</span><span>·</span>
+        <span>macOS <i>✓</i> 源码构建</span><span>·</span>
+        <span>Linux <i>✓</i> 源码构建</span>
       </div>
     </div>
   </div>
