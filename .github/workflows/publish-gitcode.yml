@@ -1,0 +1,59 @@
+name: Publish All Releases to GitCode
+
+# Mirrors GitHub Releases of the current repository to a GitCode mirror repo
+# (all tags, all release assets). Repository-agnostic:
+#   - Source repo defaults to the current repository (github.repository).
+#   - Destination defaults to the same owner/name on gitcode.com; override
+#     with the gitcode_repo input (or GITCODE_REPO env in the script).
+# Requires a GitCode personal access token stored as repo secret GITCODE_TOKEN.
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: 'Mirror only this tag (leave empty for all releases)'
+        required: false
+        default: ''
+      gitcode_repo:
+        description: 'GitCode destination repo (owner/name); empty = same as this repo'
+        required: false
+        default: ''
+
+jobs:
+  publish-gitcode:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Check GitCode Token
+        env:
+          GITCODE_TOKEN: ${{ secrets.GITCODE_TOKEN }}
+        run: |
+          if [ -z "${GITCODE_TOKEN// }" ]; then
+            echo "::error::GITCODE_TOKEN secret is not configured."
+            echo "Create a GitCode personal access token with repo/release permissions,"
+            echo "then add it as the repo secret 'GITCODE_TOKEN'."
+            exit 1
+          fi
+
+      - name: Mirror All Releases to GitCode
+        env:
+          GITCODE_TOKEN: ${{ secrets.GITCODE_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SOURCE_REPO: ${{ github.repository }}
+          GITCODE_REPO: ${{ inputs.gitcode_repo }}
+          RELEASE_TAG: ${{ inputs.release_tag }}
+        run: |
+          if [ -n "${RELEASE_TAG// }" ]; then
+            python3 scripts/publish_gitcode.py --tag "$RELEASE_TAG"
+          else
+            python3 scripts/publish_gitcode.py
+          fi
