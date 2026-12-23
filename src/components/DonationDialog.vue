@@ -31,7 +31,7 @@ async function openSite() {
       <div class="donation-desc">
         如果它帮你省下了时间，欢迎扫码赞赏，支持开发者持续更新
       </div>
-      <img class="donation-img" src="/donation.jpg" alt="赞赏码" />
+      <img class="donation-img" src="https://magicclean.csol.store/donation.jpg" alt="赞赏码" />
       <div class="donation-actions">
         <button class="btn donation-btn" @click="emit('close')">关闭</button>
         <button class="btn btn-primary donation-btn" @click="emit('tipped')">
