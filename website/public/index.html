@@ -104,21 +104,21 @@
   }
   .hero .tagline strong { color: var(--text); font-weight: 600; }
 
-  /* ---------- Hero 二维码 ---------- */
-  .hero-qr {
-    margin-top: 30px;
-    display: flex; flex-direction: column; align-items: center; gap: 10px;
+  /* ---------- 固定右下角二维码 ---------- */
+  .fixed-qr {
+    position: fixed; right: 22px; bottom: 22px; z-index: 90;
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
   }
-  .hero-qr .qr-box {
+  .fixed-qr .qr-box {
     background: #fff; padding: 10px; border-radius: 12px;
     border: 1px solid var(--border);
     box-shadow: 0 10px 30px rgba(0, 0, 0, .35);
     line-height: 0;
   }
-  .hero-qr .qr-box img, .hero-qr .qr-box canvas { display: block; }
-  .hero-qr .qr-tip { font-size: 12px; color: var(--faint); letter-spacing: .5px; }
+  .fixed-qr .qr-box img, .fixed-qr .qr-box canvas { display: block; }
+  .fixed-qr .qr-tip { font-size: 12px; color: var(--faint); letter-spacing: .5px; }
   /* 移动端本身就在手机浏览器里，无需扫码 */
-  @media (max-width: 720px) { .hero-qr { display: none; } }
+  @media (max-width: 720px) { .fixed-qr { display: none; } }
 
   .cta-row {
     display: flex; justify-content: center; gap: 16px; flex-wrap: wrap;
@@ -286,6 +286,40 @@
   .platform-row span { margin: 0 10px; }
   .platform-row i { font-style: normal; color: var(--green); }
 
+  /* ---------- 各版本下载 ---------- */
+  .versions { display: flex; flex-direction: column; gap: 18px; }
+  .version-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 22px 26px;
+    transition: border-color .25s;
+  }
+  .version-card:hover { border-color: rgba(255, 159, 67, .5); }
+  .version-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+  .version-head b { font-size: 18px; font-weight: 800; }
+  .version-head .tag-latest {
+    padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 700;
+    background: rgba(46, 204, 113, .14); border: 1px solid rgba(46, 204, 113, .4); color: var(--green);
+  }
+  .version-head .vdate { font-size: 13px; color: var(--faint); }
+  .version-head .vmore { margin-left: auto; font-size: 13px; color: var(--dim); transition: color .2s; }
+  .version-head .vmore:hover { color: var(--accent); }
+  .dl-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
+  .dl-item {
+    display: flex; flex-direction: column; gap: 4px;
+    padding: 13px 16px; border-radius: 10px;
+    background: var(--bg-soft); border: 1px solid var(--border);
+    transition: border-color .2s, transform .2s, background .2s;
+  }
+  .dl-item:hover { border-color: var(--accent); background: var(--card-hover); transform: translateY(-2px); }
+  .dl-item .plat { font-size: 13px; font-weight: 700; color: var(--text); display: flex; align-items: center; gap: 6px; }
+  .dl-item .plat i { font-style: normal; font-size: 11px; color: var(--faint); font-weight: 400; margin-left: auto; }
+  .dl-item .fname { font-size: 12px; color: var(--dim); font-family: Consolas, "Cascadia Code", monospace; word-break: break-all; }
+  .versions-fallback { text-align: center; padding: 30px 20px; color: var(--dim); font-size: 14px; }
+  .versions-fallback .cta-row { margin-top: 18px; }
+  .versions-note { margin-top: 18px; text-align: center; font-size: 13px; color: var(--faint); }
+  .versions-note a { color: var(--dim); transition: color .2s; }
+  .versions-note a:hover { color: var(--accent); }
+
   /* ---------- 页脚 ---------- */
   footer {
     border-top: 1px solid var(--border);
@@ -309,10 +343,12 @@
     MagicClean
   </a>
   <div class="nav-links">
+    <a href="#top">开始</a>
     <a href="#features">功能特性</a>
     <a href="#highlights">为什么选择</a>
     <a href="#gallery">界面预览</a>
     <a href="#stack">技术栈</a>
+    <a href="#versions">版本下载</a>
   </div>
   <a class="gh-btn" href="https://github.com/rachelos/magicclean" target="_blank" rel="noopener">
     <svg viewBox="0 0 16 16"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
@@ -327,12 +363,9 @@
     轻快的 Windows <strong>垃圾清理</strong> 与 <strong>磁盘空间分析</strong> 工具。<br />
     体积小、速度快、全并行扫描，把每一个 GB 都还给系统。
   </p>
-  <div class="hero-qr reveal">
-    <div class="qr-box"><div id="hero-qrcode"></div></div>
-    <span class="qr-tip">扫码在手机中打开本页面</span>
-  </div>
   <div class="cta-row">
-    <a class="btn btn-primary" href="https://github.com/rachelos/magicclean/releases/latest"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></svg>下载 Windows 版</a>
+    <a class="btn btn-primary" href="#versions"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></svg>下载</a>
+    <a class="btn btn-ghost" href="https://gitcode.com/rachelos/magicclean/releases" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></svg>GitCode 下载（国内加速）</a>
     <a class="btn btn-ghost" href="https://github.com/rachelos/magicclean" target="_blank" rel="noopener">在 GitHub 上查看源码</a>
   </div>
   <div class="hero-meta">
@@ -485,6 +518,22 @@
   </div>
 </section>
 
+<section id="versions">
+  <div class="section-inner">
+    <div class="sec-head reveal">
+      <h2>各版本<em>下载</em></h2>
+      <p>点击即可直接下载对应平台的安装包，列表实时同步自 GitHub Releases</p>
+    </div>
+    <div id="version-list" class="versions reveal">
+      <div class="versions-fallback">正在加载版本列表…</div>
+    </div>
+    <p class="versions-note">
+      国内用户可前往 <a href="https://gitcode.com/rachelos/magicclean/releases" target="_blank" rel="noopener">GitCode Releases</a> 加速下载 ·
+      <a href="https://github.com/rachelos/magicclean/releases" target="_blank" rel="noopener">全部历史版本</a>
+    </p>
+  </div>
+</section>
+
 <section id="download">
   <div class="section-inner">
     <div class="download-card reveal">
@@ -493,12 +542,13 @@
       <p>免费下载 MagicClean，三分钟内完成安装，立即体验全并行扫描带来的速度感。</p>
       <div class="cta-row">
         <a class="btn btn-primary" href="https://github.com/rachelos/magicclean/releases/latest"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></svg>前往下载</a>
+        <a class="btn btn-ghost" href="https://gitcode.com/rachelos/magicclean/releases" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></svg>GitCode 下载（国内加速）</a>
         <a class="btn btn-ghost" href="https://github.com/rachelos/magicclean#readme" target="_blank" rel="noopener">阅读文档</a>
       </div>
       <div class="platform-row">
-        <span>Windows <i>✓</i> 官方安装包</span><span>·</span>
-        <span>macOS <i>✓</i> 源码构建</span><span>·</span>
-        <span>Linux <i>✓</i> 源码构建</span>
+        <span>Windows <i>✓</i> exe / msi 安装包</span><span>·</span>
+        <span>macOS <i>✓</i> dmg</span><span>·</span>
+        <span>Linux <i>✓</i> deb / rpm / AppImage</span>
       </div>
     </div>
   </div>
@@ -508,10 +558,17 @@
   <span>MagicClean © 2026 · 基于 Apache 2.0 协议开源</span>
   <span>
     <a href="https://github.com/rachelos/magicclean" target="_blank" rel="noopener">GitHub</a> ·
+    <a href="https://gitcode.com/rachelos/magicclean" target="_blank" rel="noopener">GitCode</a> ·
     <a href="https://github.com/rachelos/magicclean/releases">Releases</a> ·
+    <a href="https://gitcode.com/rachelos/magicclean/releases" target="_blank" rel="noopener">GitCode 下载</a> ·
     <a href="https://github.com/rachelos/magicclean/issues">反馈问题</a>
   </span>
 </footer>
+
+<div class="fixed-qr">
+  <div class="qr-box"><div id="hero-qrcode"></div></div>
+  <span class="qr-tip">扫码在手机中打开本页面</span>
+</div>
 
 <script src="./vendor/qrcode.min.js"></script>
 <script>
@@ -526,6 +583,68 @@
       correctLevel: QRCode.CorrectLevel.M,
     });
   }
+</script>
+<script>
+  // 各版本下载列表：实时拉取 GitHub Releases API，为每个附件渲染直链，点击即下载
+  (async function () {
+    const REPO = 'rachelos/magicclean';
+    const box = document.getElementById('version-list');
+    if (!box) return;
+    const PLATFORMS = [
+      { re: /\.msi$/i,          label: 'Windows', sub: 'MSI 安装包' },
+      { re: /\.exe$/i,          label: 'Windows', sub: 'x64 安装包' },
+      { re: /\.dmg$/i,          label: 'macOS',   sub: 'Universal 镜像' },
+      { re: /\.deb$/i,          label: 'Linux',   sub: 'Debian / Ubuntu' },
+      { re: /\.rpm$/i,          label: 'Linux',   sub: 'Fedora / RHEL' },
+      { re: /\.appimage$/i,     label: 'Linux',   sub: 'AppImage' },
+    ];
+    const fmtSize = (n) =>
+      n >= 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB';
+    const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    const fallback = () => {
+      box.innerHTML = `
+        <div class="versions-fallback">
+          版本列表加载失败（GitHub API 请求未成功），请直接前往 Releases 页面下载：
+          <div class="cta-row">
+            <a class="btn btn-primary" href="https://github.com/rachelos/magicclean/releases/latest" target="_blank" rel="noopener">GitHub Releases</a>
+            <a class="btn btn-ghost" href="https://gitcode.com/rachelos/magicclean/releases" target="_blank" rel="noopener">GitCode Releases（国内加速）</a>
+          </div>
+        </div>`;
+    };
+    try {
+      const res = await fetch(`https://api.github.com/repos/${REPO}/releases?per_page=12`, {
+        headers: { Accept: 'application/vnd.github+json' },
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const releases = (await res.json()).filter((r) => !r.draft);
+      if (!releases.length) return fallback();
+      box.innerHTML = releases.map((r, idx) => {
+        // 过滤掉 linuxdeploy 等构建工具附件，只展示各平台安装包
+        const assets = (r.assets || []).filter((a) => !a.name.startsWith('linuxdeploy'));
+        const items = assets.map((a) => {
+          const p = PLATFORMS.find((x) => x.re.test(a.name)) || { label: '通用', sub: '' };
+          const url = a.browser_download_url ||
+            `https://github.com/${REPO}/releases/download/${encodeURIComponent(r.tag_name)}/${encodeURIComponent(a.name)}`;
+          return `<a class="dl-item" href="${esc(url)}" target="_blank" rel="noopener" title="直接下载 ${esc(a.name)}">
+            <span class="plat">${esc(p.label)}${p.sub ? ' · ' + esc(p.sub) : ''}<i>${fmtSize(a.size)}</i></span>
+            <span class="fname">${esc(a.name)}</span>
+          </a>`;
+        }).join('');
+        const date = (r.published_at || '').slice(0, 10);
+        return `<div class="version-card">
+          <div class="version-head">
+            <b>${esc(r.tag_name)}</b>
+            ${idx === 0 ? '<span class="tag-latest">最新版本</span>' : ''}
+            ${date ? `<span class="vdate">发布于 ${date}</span>` : ''}
+            <a class="vmore" href="${esc(r.html_url)}" target="_blank" rel="noopener">发行说明 ↗</a>
+          </div>
+          <div class="dl-grid">${items || '<span class="vdate">该版本暂无附件</span>'}</div>
+        </div>`;
+      }).join('');
+    } catch {
+      fallback();
+    }
+  })();
 </script>
 <script>
   // 导航栏滚动状态
