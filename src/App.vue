@@ -10,6 +10,7 @@ import StartupView from "./views/StartupView.vue";
 import HistoryView from "./views/HistoryView.vue";
 import DonationDialog from "./components/DonationDialog.vue";
 import ConfirmDialog from "./components/ConfirmDialog.vue";
+import SplashScreen from "./components/SplashScreen.vue";
 import { confirmState, settleConfirm } from "./utils/confirm";
 import {
   ChartPie,
@@ -57,6 +58,15 @@ function toggleTheme() {
 const TIPPED_KEY = "magicclean.donation.tipped";
 const showDonation = ref(false);
 
+/* 启动引导页：展示期间暂不弹赞赏码，引导页结束（done）后再判断是否弹出 */
+const splashDone = ref(false);
+function onSplashDone() {
+  splashDone.value = true;
+  if (localStorage.getItem(TIPPED_KEY) !== "1") {
+    showDonation.value = true;
+  }
+}
+
 const activeComp = computed(
   () => views.find((v) => v.id === current.value)?.comp ?? DashboardView,
 );
@@ -65,9 +75,7 @@ onMounted(async () => {
   // 清理旧版本的弹出计数/关闭标记（旧「3 次锁定」机制已废弃）
   localStorage.removeItem("magicclean.donation.shown");
   localStorage.removeItem("magicclean.donation.closed");
-  if (localStorage.getItem(TIPPED_KEY) !== "1") {
-    showDonation.value = true;
-  }
+  // 赞赏码弹窗改由引导页退场回调 onSplashDone 触发，避免与引导页重叠
   try {
     version.value = await api.version();
   } catch {
@@ -94,6 +102,8 @@ function openDonation() {
 
 <template>
   <div class="app-shell">
+    <!-- 启动引导页：覆盖全屏，结束后才显示主界面并弹出赞赏码 -->
+    <SplashScreen v-if="!splashDone" :version="version" @done="onSplashDone" />
     <aside class="sidebar">
       <div class="brand">
         <div class="brand-logo"><Sparkles :size="18" :stroke-width="2" /></div>

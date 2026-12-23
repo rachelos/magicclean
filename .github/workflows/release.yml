@@ -32,7 +32,10 @@ jobs:
             label: windows-x64
             build-args: ""
           # macOS 通用二进制 → .dmg（同时覆盖 Intel 与 Apple Silicon）
-          - os: macos-latest
+          # 用 Intel runner：arm64 池（macos-latest/macos-15/macos-26）高峰期容量紧张，
+          # 任务可能排队十几分钟领不到 runner 而被 GitHub 取消；
+          # universal-apple-darwin 在 Intel runner 上交叉编译 aarch64 切片完全等效
+          - os: macos-26-intel
             label: macos-universal
             build-args: --target universal-apple-darwin
           # Linux x64 → .deb / .rpm / .AppImage
@@ -67,7 +70,7 @@ jobs:
         uses: mozilla-actions/sccache-action@v0.0.9
 
       - name: Add macOS universal targets
-        if: matrix.os == 'macos-latest'
+        if: startsWith(matrix.os, 'macos')
         run: rustup target add aarch64-apple-darwin x86_64-apple-darwin
 
       - name: Cargo cache
